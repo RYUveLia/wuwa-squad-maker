@@ -133,7 +133,7 @@ export function deleteSquad(rows: SquadRow[], squadIdx: number): SquadRow[] {
   return rows.length > 1 ? rows.filter((_, idx) => idx !== squadIdx) : [createEmptySquadRow()]
 }
 
-/** 회로 버프 지정/해제 (특수 회로가 아니게 되면 소모 공명자도 해제) */
+/** 회로 버프 지정/해제 (특수 회로가 아니게 되면 피로도 초기화 공명자도 해제) */
 export function setSquadCircuit(rows: SquadRow[], squadIdx: number, circuitBuffId: string | null): SquadRow[] {
   return rows.map((row, idx) => {
     if (idx !== squadIdx) return row

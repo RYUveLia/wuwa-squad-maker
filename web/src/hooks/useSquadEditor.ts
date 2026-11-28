@@ -40,10 +40,10 @@ export function useSquadEditor({ boards, showToast, confirm }: Deps) {
   const consumedIds = getConsumedIds(squadsList)
 
   const limitOf = (charId: string) => getMaxDeployment(charId, currentVersion)
-  /** 출전 불가: 출전 한도 도달 또는 특수 회로로 피로도 소모 */
+  /** 출전 불가: 출전 한도 도달 또는 특수 회로로 피로도 초기화 */
   const isMaxed = (charId: string) => consumedIds.has(charId) || checkCharacterMaxedOut(charId, squads, currentVersion)
   const assignedSquadIndicesOf = (charId: string) => getAssignedSquadIndices(charId, squads)
-  /** 공명자를 소모한 파티 인덱스 (없으면 null) */
+  /** 공명자의 피로도를 초기화한 파티 인덱스 (없으면 null) */
   const consumedSquadIndexOf = (charId: string): number | null => {
     if (!consumedIds.has(charId)) return null
     const idx = squadsList.findIndex(row => row.consumedCharacters?.some(c => c?.id === charId))
@@ -65,7 +65,7 @@ export function useSquadEditor({ boards, showToast, confirm }: Deps) {
 
   const selectCharacter = (char: Character, squadIdx: number, slotIdx: number) => {
     if (consumedIds.has(char.id)) {
-      showToast(`${char.name}은(는) 특수 회로로 피로도를 모두 소모해 출전할 수 없습니다.`)
+      showToast(`${char.name}은(는) 특수 회로로 피로도가 초기화되어 출전할 수 없습니다.`)
       return
     }
     updateCurrentBoard(prev => placeCharacter(prev, char, { squadIdx, slotIdx }, limitOf(char.id)))
@@ -139,15 +139,15 @@ export function useSquadEditor({ boards, showToast, confirm }: Deps) {
     const hadConsumed = getConsumedSlots(squadsList[squadIdx]).some(Boolean)
     updateCurrentBoard(prev => setSquadCircuit(prev, squadIdx, buffId))
     if (isSpecial) {
-      showToast('특수 회로가 적용되었습니다. 소모할 한정 5성 공명자 3명을 지정해 주세요.')
+      showToast('특수 회로가 적용되었습니다. 피로도를 초기화할 한정 5성 공명자 3명을 지정해 주세요.')
     } else if (hadConsumed) {
-      showToast(buffId ? '회로 버프가 적용되고 소모 공명자가 해제되었습니다.' : '회로 버프와 소모 공명자가 해제되었습니다.')
+      showToast(buffId ? '회로 버프가 적용되고 피로도 초기화 공명자가 해제되었습니다.' : '회로 버프와 피로도 초기화 공명자가 해제되었습니다.')
     } else {
       showToast(buffId ? '회로 버프가 적용되었습니다.' : '회로 버프 선택이 해제되었습니다.')
     }
   }
 
-  /** 특수 회로 소모 공명자 지정 (slotIdx 생략 시 첫 빈 칸). 성공 여부 반환 */
+  /** 특수 회로 피로도 초기화 공명자 지정 (slotIdx 생략 시 첫 빈 칸). 성공 여부 반환 */
   const consumeCharacter = (char: Character, squadIdx: number, slotIdx?: number): boolean => {
     const error = getConsumeError(squadsList, char, squadIdx)
     if (error) {
@@ -156,7 +156,7 @@ export function useSquadEditor({ boards, showToast, confirm }: Deps) {
     }
     const target = slotIdx ?? findEmptyConsumedSlot(squadsList[squadIdx])
     if (target === -1) {
-      showToast('소모 공명자 3칸이 모두 찼습니다. 먼저 한 명을 해제해 주세요.')
+      showToast('피로도 초기화 3칸이 모두 찼습니다. 먼저 한 명을 해제해 주세요.')
       return false
     }
     updateCurrentBoard(prev => setConsumedCharacter(prev, squadIdx, target, char))
@@ -167,10 +167,10 @@ export function useSquadEditor({ boards, showToast, confirm }: Deps) {
     const char = getConsumedSlots(squadsList[squadIdx])[slotIdx]
     if (!char) return
     confirm.requestConfirm(
-      `"${char.name}" 공명자를 소모 공명자에서 해제하시겠습니까?`,
+      `"${char.name}" 공명자의 피로도 초기화를 해제하시겠습니까?`,
       () => {
         updateCurrentBoard(prev => setConsumedCharacter(prev, squadIdx, slotIdx, null))
-        showToast(`${char.name} 소모를 해제했습니다.`)
+        showToast(`${char.name} 피로도 초기화를 해제했습니다.`)
       },
       '해제하면 다시 파티에 편성할 수 있습니다.',
       '해제하기'

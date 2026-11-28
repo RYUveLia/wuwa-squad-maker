@@ -23,7 +23,7 @@ import type { SquadRow } from '../types'
 const SPECIAL = toCircuitBuffKey('4.0', SPECIAL_CIRCUIT_BUFFS_BY_VERSION['4.0'][0].id)
 const NORMAL = '4.0:T_Iconpropertyredcrit_UI'
 
-/** 특수 회로 파티 (소모 공명자 포함) */
+/** 특수 회로 파티 (피로도 초기화 공명자 포함) */
 const specialRow = (ids: (string | null)[], consumed: (string | null)[] = []): SquadRow => ({
   ...row(ids, SPECIAL),
   consumedCharacters: [0, 1, 2].map(i => (consumed[i] ? char(consumed[i]!) : null))
@@ -61,7 +61,7 @@ describe('특수 회로 파티 수 제한', () => {
     expect(canUseSpecialCircuit([specialRow([]), row([])], 1)).toBe(true)
   })
 
-  it('소모 공명자는 파티당 3명, 보드 전체 최대 6명', () => {
+  it('피로도 초기화 공명자는 파티당 3명, 보드 전체 최대 6명', () => {
     expect(MAX_SPECIAL_CIRCUIT_SQUADS * CONSUMED_SLOT_COUNT).toBe(6)
     const rows = [
       specialRow([], ['jiyan', 'camellya', 'jinhsi']),
@@ -69,13 +69,13 @@ describe('특수 회로 파티 수 제한', () => {
       row([])
     ]
     expect(getConsumedIds(rows).size).toBe(6)
-    // 세 번째 파티는 특수 회로를 고를 수 없으니 7번째 소모도 불가
+    // 세 번째 파티는 특수 회로를 고를 수 없으니 7번째 초기화도 불가
     expect(canUseSpecialCircuit(rows, 2)).toBe(false)
     expect(getConsumeError(rows, char('yinlin'), 2)).toBe('not-special')
   })
 })
 
-describe('소모 공명자 지정 규칙', () => {
+describe('피로도 초기화 공명자 지정 규칙', () => {
   const rows = [specialRow(['jinhsi'], ['jiyan']), specialRow([]), row(['changli'], NORMAL)]
 
   it('특수 회로를 고른 파티만 지정 가능', () => {
@@ -87,12 +87,12 @@ describe('소모 공명자 지정 규칙', () => {
     expect(getConsumeError(rows, char('sanhua'), 1)).toBe('not-limited')
   })
 
-  it('파티에 편성된 공명자는 소모 불가', () => {
+  it('파티에 편성된 공명자는 피로도 초기화 불가', () => {
     expect(getConsumeError(rows, char('jinhsi'), 1)).toBe('deployed')
     expect(getConsumeError(rows, char('changli'), 1)).toBe('deployed')
   })
 
-  it('다른 파티에서 소모한 공명자는 불가, 같은 파티 안에서는 칸 이동', () => {
+  it('다른 파티에서 피로도를 초기화한 공명자는 불가, 같은 파티 안에서는 칸 이동', () => {
     expect(getConsumeError(rows, char('jiyan'), 1)).toBe('consumed-elsewhere')
     expect(getConsumeError(rows, char('jiyan'), 0)).toBeNull()
     expect(getConsumeError(rows, char('camellya'), 1)).toBeNull()
@@ -104,7 +104,7 @@ describe('소모 공명자 지정 규칙', () => {
   })
 })
 
-describe('소모 칸 편집', () => {
+describe('피로도 초기화 칸 편집', () => {
   it('지정·칸 이동·해제', () => {
     let rows = [specialRow([])]
     rows = setConsumedCharacter(rows, 0, 0, char('jiyan'))
@@ -120,14 +120,14 @@ describe('소모 칸 편집', () => {
     expect([...getConsumedIds(rows)]).toEqual(['camellya'])
   })
 
-  it('일반 회로로 바꾸거나 해제하면 소모 공명자도 해제, 특수 회로 유지 시 그대로', () => {
+  it('일반 회로로 바꾸거나 해제하면 피로도 초기화 공명자도 해제, 특수 회로 유지 시 그대로', () => {
     const rows = [specialRow([], ['jiyan'])]
     expect(setSquadCircuit(rows, 0, NORMAL)[0].consumedCharacters).toBeUndefined()
     expect(setSquadCircuit(rows, 0, null)[0].consumedCharacters).toBeUndefined()
     expect(getConsumedSlots(setSquadCircuit(rows, 0, SPECIAL)[0])[0]?.id).toBe('jiyan')
   })
 
-  it('소모 칸 드롭 ID 왕복', () => {
+  it('피로도 초기화 칸 드롭 ID 왕복', () => {
     expect(parseConsumedSlotId(consumedSlotId(3, 2))).toEqual({ squadIdx: 3, slotIdx: 2 })
     expect(parseConsumedSlotId('party-1-slot-0')).toBeNull()
   })

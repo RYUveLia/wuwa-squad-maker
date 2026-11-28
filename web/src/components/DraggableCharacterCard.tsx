@@ -10,7 +10,7 @@ interface DraggableCharacterCardProps {
   maxAllowed: number
   isDraggable?: boolean
   isSeasonBuff?: boolean
-  /** 특수 회로로 피로도를 소모한 파티 인덱스 (없으면 null) */
+  /** 특수 회로로 피로도를 초기화한 파티 인덱스 (없으면 null) */
   consumedSquadIdx?: number | null
 }
 
@@ -70,7 +70,7 @@ export function DraggableCharacterCard({
         {consumedSquadIdx !== null && (
           <div className={DEPLOYED_OVERLAY_CLASS(true)}>
             <span className={CONSUMED_BADGE_CLASS}>
-              P{consumedSquadIdx + 1} 소모
+              P{consumedSquadIdx + 1} 피로도 0
             </span>
           </div>
         )}

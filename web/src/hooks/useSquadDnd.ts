@@ -37,7 +37,7 @@ export function useSquadDnd(editor: SquadEditorApi) {
 
     const data = active.data.current
 
-    // 도감 카드·파티 공명자 → 특수 회로 소모 칸 (규칙에 어긋나면 editor가 토스트로 안내)
+    // 도감 카드·파티 공명자 → 특수 회로 피로도 초기화 칸 (규칙에 어긋나면 editor가 토스트로 안내)
     const consumedTarget = parseConsumedSlotId(overId)
     if (consumedTarget) {
       const char = (data?.char as Character | undefined) ?? getPoolCharacter(data)

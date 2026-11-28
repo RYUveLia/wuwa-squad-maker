@@ -125,8 +125,8 @@ describe('사용자 설정', () => {
   })
 })
 
-describe('특수 회로 소모 공명자 저장', () => {
-  it('특수 회로 파티의 소모 공명자는 저장 후 복원된다', () => {
+describe('특수 회로 피로도 초기화 공명자 저장', () => {
+  it('특수 회로 파티의 피로도 초기화 공명자는 저장 후 복원된다', () => {
     const special = { ...row(['jinhsi'], '4.0:special-enhance'), consumedCharacters: [char('jiyan'), null, null] }
     saveSquadsByVersion({ '4.0': [special, row(['changli'])] })
     const loaded = loadSquadsByVersion()['4.0']
@@ -134,7 +134,7 @@ describe('특수 회로 소모 공명자 저장', () => {
     expect(loaded[1]).not.toHaveProperty('consumedCharacters')
   })
 
-  it('특수 회로가 아닌 파티에 남은 소모 값은 무시한다', () => {
+  it('특수 회로가 아닌 파티에 남은 피로도 초기화 값은 무시한다', () => {
     localStorage.setItem(
       STORAGE_KEYS.squadsByVersion,
       JSON.stringify({ '4.0': [{ id: 'a', characters: ['jinhsi'], circuitBuffId: '4.0:T_Iconpropertyredcrit_UI', consumedCharacters: ['jiyan'] }] })

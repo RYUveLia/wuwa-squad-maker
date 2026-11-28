@@ -6,13 +6,13 @@ interface DroppableConsumedSlotProps {
   squadIdx: number
   slotIdx: number
   char: Character | null
-  /** 빈 칸 클릭: 소모 공명자 선택 시트 열기 */
+  /** 빈 칸 클릭: 피로도 초기화 공명자 선택 시트 열기 */
   onEmptyClick: (squadIdx: number) => void
-  /** 채워진 칸 클릭: 소모 해제 */
+  /** 채워진 칸 클릭: 피로도 초기화 해제 */
   onRemove: (squadIdx: number, slotIdx: number) => void
 }
 
-/** 특수 회로 소모 공명자 칸 (도감 카드를 끌어다 놓거나 클릭해서 선택) */
+/** 특수 회로 피로도 초기화 공명자 칸 (도감 카드를 끌어다 놓거나 클릭해서 선택) */
 export function DroppableConsumedSlot({ squadIdx, slotIdx, char, onEmptyClick, onRemove }: DroppableConsumedSlotProps) {
   const { isOver, setNodeRef } = useDroppable({ id: consumedSlotId(squadIdx, slotIdx) })
 
@@ -22,7 +22,7 @@ export function DroppableConsumedSlot({ squadIdx, slotIdx, char, onEmptyClick, o
       type="button"
       onClick={() => (char ? onRemove(squadIdx, slotIdx) : onEmptyClick(squadIdx))}
       className={SLOT_CLASS(isOver, !!char)}
-      title={char ? `${char.name} (피로도 소모) — 클릭하여 해제` : '소모할 한정 5성 공명자 선택'}
+      title={char ? `${char.name} (피로도 초기화) — 클릭하여 해제` : '피로도를 초기화할 한정 5성 공명자 선택'}
     >
       {char ? (
         <>

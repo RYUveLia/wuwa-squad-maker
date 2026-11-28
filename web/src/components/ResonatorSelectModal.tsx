@@ -36,7 +36,7 @@ interface ResonatorSelectModalProps {
   doneLabel?: string
   /** 후보가 없을 때 안내 문구 */
   emptyMessage?: string
-  /** 특수 회로로 소모한 파티 인덱스 (도감 카드 배지용) */
+  /** 특수 회로로 피로도를 초기화한 파티 인덱스 (도감 카드 배지용) */
   getConsumedSquadIdx?: (charId: string) => number | null
 }
 

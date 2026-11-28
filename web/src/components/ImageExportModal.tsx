@@ -8,7 +8,7 @@ interface ImageExportModalProps {
   isOpen: boolean
   squads: (Character | null)[][]
   circuitBuffs?: (string | null)[]
-  /** 파티별 특수 회로 소모 공명자 */
+  /** 파티별 특수 회로 피로도 초기화 공명자 */
   consumedSlots?: (Character | null)[][]
   version: string
   onClose: () => void
@@ -317,10 +317,10 @@ export function ImageExportModal({
                           </div>
                         </div>
 
-                        {/* 특수 회로 소모 공명자 (출전 불가) */}
+                        {/* 특수 회로 피로도 초기화 공명자 (출전 불가) */}
                         {buff?.special && (
                           <div className={MODAL_STYLES.consumedStrip}>
-                            <span className={MODAL_STYLES.consumedLabel}>소모 (출전 불가)</span>
+                            <span className={MODAL_STYLES.consumedLabel}>피로도 초기화 (출전 불가)</span>
                             {consumed.length > 0 ? (
                               consumed.map(c => (
                                 <span key={c.id} className={MODAL_STYLES.consumedItem}>

@@ -10,7 +10,8 @@ import {
   toVersionedCircuitKey
 } from './versionTransfer'
 import { char, row, summarize } from '../test/fixtures'
-import { GAME_VERSIONS, LIVE_VERSION } from '../constants/versions'
+import { GAME_VERSIONS, LIVE_VERSION, versionToNumber } from '../constants/versions'
+import { SPECIAL_CIRCUIT_SINCE } from '../constants/circuitBuffs'
 
 describe('버전 후보 계산', () => {
   it('공명자가 모두 출시된 버전', () => {
@@ -114,19 +115,19 @@ describe('sanitizeSquadsForVersion: 특수 회로', () => {
   })
   const consumedIds = (r: { consumedCharacters?: ({ id: string } | null)[] }) => (r.consumedCharacters ?? []).map(c => c?.id ?? null)
 
-  it('같은 버전이면 소모 공명자 유지', () => {
+  it('같은 버전이면 피로도 초기화 공명자 유지', () => {
     const result = sanitizeSquadsForVersion([withConsumed(['jinhsi'], ['jiyan', 'camellya', null])], '4.0', { resetCircuits: false })
     expect(consumedIds(result.rows[0])).toEqual(['jiyan', 'camellya', null])
     expect(result.removedOverLimit).toBe(0)
   })
 
-  it('회로 초기화 시 소모 공명자도 사라지고 제외 수로 세지 않는다', () => {
+  it('회로 초기화 시 피로도 초기화 공명자도 사라지고 제외 수로 세지 않는다', () => {
     const result = sanitizeSquadsForVersion([withConsumed(['jinhsi'], ['jiyan'])], '4.0', { resetCircuits: true })
     expect(result.rows[0].consumedCharacters).toBeUndefined()
     expect(result.removedOverLimit).toBe(0)
   })
 
-  it('편성된 공명자·중복·상시 5성 소모는 제외', () => {
+  it('편성된 공명자·중복·상시 5성 초기화는 제외', () => {
     const result = sanitizeSquadsForVersion(
       [withConsumed(['jinhsi'], ['jinhsi', 'verina', 'jiyan']), withConsumed(['changli'], ['jiyan', 'camellya', null])],
       '4.0',
@@ -147,4 +148,32 @@ describe('sanitizeSquadsForVersion: 특수 회로', () => {
     expect(result.rows[2].consumedCharacters).toBeUndefined()
     expect(result.clearedCircuits).toBe(1)
   })
+})
+
+describe('특수 회로: 4.0 이전 버전(3.5~3.8) ↔ 4.0 이동', () => {
+  const SPECIAL = '4.0:special-enhance'
+  const special = () => ({ ...row(['changli', 'jinhsi'], SPECIAL), consumedCharacters: [char('jiyan'), char('camellya'), null] })
+  const before40 = GAME_VERSIONS.filter(v => versionToNumber(v) < versionToNumber(SPECIAL_CIRCUIT_SINCE))
+
+  it('검사 대상: 3.5부터 4.0 이전 모든 버전', () => {
+    expect(before40).toEqual(GAME_VERSIONS.slice(0, GAME_VERSIONS.indexOf(SPECIAL_CIRCUIT_SINCE)))
+    expect(before40[0]).toBe('3.5')
+  })
+
+  for (const v of ['3.5', '3.6', '3.7', '3.8']) {
+    it(`4.0 → ${v}: 회로를 유지하려 해도 특수 회로·피로도 초기화 공명자는 빠진다`, () => {
+      for (const resetCircuits of [true, false]) {
+        const result = sanitizeSquadsForVersion([special()], v, { resetCircuits })
+        expect(result.rows[0].circuitBuffId).toBeNull()
+        expect(result.rows[0].consumedCharacters).toBeUndefined()
+        expect(summarize(result.rows)).toEqual(['changli+jinhsi|-'])
+      }
+    })
+
+    it(`${v} → 4.0: 회로 초기화, 특수 회로 없이 들어간다`, () => {
+      const result = sanitizeSquadsForVersion([row(['changli', 'jinhsi'], `${v}:T_Iconpropertyredcrit_UI`)], '4.0', { resetCircuits: true })
+      expect(summarize(result.rows)).toEqual(['changli+jinhsi|-'])
+      expect(result.rows[0].consumedCharacters).toBeUndefined()
+    })
+  }
 })
