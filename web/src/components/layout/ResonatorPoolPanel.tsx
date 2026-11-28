@@ -63,6 +63,7 @@ export function ResonatorPoolPanel({ state, className }: { state: SquadState; cl
             maxAllowed={editor.limitOf(char.id)}
             onClick={() => editor.toggleCharacter(char)}
             isSeasonBuff={seasonBuffInfo.character?.id === char.id}
+            consumedSquadIdx={editor.consumedSquadIndexOf(char.id)}
           />
         ))}
       </DroppableCharacterPool>

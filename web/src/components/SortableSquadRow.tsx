@@ -3,17 +3,22 @@ import { CSS } from '@dnd-kit/utilities'
 import { DroppableSquadSlot } from './DroppableSquadSlot'
 import type { Character } from '../types'
 import { resolveCircuitBuff } from '../constants/circuitBuffs'
+import { DroppableConsumedSlot } from './DroppableConsumedSlot'
 
 interface SortableSquadRowProps {
   id: string
   squadIdx: number
   squad: (Character | null)[]
   circuitBuffId?: string | null
+  /** 특수 회로 소모 공명자 3칸 */
+  consumedSlots?: (Character | null)[]
   version: string
   handleRemoveCharacter: (squadIdx: number, slotIdx: number) => void
   handleDeleteSquad: (squadIdx: number) => void
   onSlotClick?: (squadIdx: number, slotIdx: number) => void
   onCircuitBuffClick?: (squadIdx: number) => void
+  onConsumedEmptyClick?: (squadIdx: number) => void
+  onRemoveConsumed?: (squadIdx: number, slotIdx: number) => void
 }
 
 export function SortableSquadRow({
@@ -21,11 +26,14 @@ export function SortableSquadRow({
   squadIdx,
   squad,
   circuitBuffId,
+  consumedSlots = [null, null, null],
   version,
   handleRemoveCharacter,
   handleDeleteSquad,
   onSlotClick,
-  onCircuitBuffClick
+  onCircuitBuffClick,
+  onConsumedEmptyClick,
+  onRemoveConsumed
 }: SortableSquadRowProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id })
   const style = {
@@ -39,6 +47,8 @@ export function SortableSquadRow({
   const selectedBuff = resolvedBuff?.buff ?? null
   // 보드 버전과 다른 버전의 회로(레거시 저장값 등)일 때만 버전 배지 표시
   const isOtherVersionBuff = !!resolvedBuff && resolvedBuff.version !== version
+  const isSpecial = !!selectedBuff?.special
+  const consumedCount = consumedSlots.filter(Boolean).length
 
   return (
     <div
@@ -62,7 +72,8 @@ export function SortableSquadRow({
         </span>
       </div>
 
-      {/* Center: Slots Row + Circuit Buff */}
+      {/* Center: Slots Row + Circuit Buff (+ 특수 회로 소모 공명자) */}
+      <div className={SQUAD_LIST_STYLES.centerColumn}>
       <div className={SQUAD_LIST_STYLES.slotsArea}>
         {squad.map((char, slotIdx) => (
           <DroppableSquadSlot
@@ -82,9 +93,11 @@ export function SortableSquadRow({
             type="button"
             onClick={() => onCircuitBuffClick && onCircuitBuffClick(squadIdx)}
             className={`w-14 h-14 sm:w-20 sm:h-20 lg:w-[88px] lg:h-[88px] rounded-lg sm:rounded-2xl flex flex-col items-center justify-center p-1 sm:p-1.5 transition-all duration-200 cursor-pointer group relative bg-[#0e0e13] ${
-              selectedBuff 
-                ? 'border border-solid border-[#262630] hover:border-zinc-500' 
-                : 'border border-dashed border-[#262630] hover:border-zinc-500'
+              isSpecial
+                ? 'border border-solid border-rose-500/70 hover:border-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.15)]'
+                : selectedBuff
+                  ? 'border border-solid border-[#262630] hover:border-zinc-500'
+                  : 'border border-dashed border-[#262630] hover:border-zinc-500'
             }`}
             title={resolvedBuff ? `특이점 확장 회로 버프 (${resolvedBuff.version}): ${resolvedBuff.buff.name}` : '회로 버프 선택'}
           >
@@ -95,6 +108,11 @@ export function SortableSquadRow({
                   alt={selectedBuff.name}
                   className="w-full h-full object-contain filter drop-shadow group-hover:scale-105 transition-transform duration-200"
                 />
+                {isSpecial && (
+                <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 px-1 rounded bg-rose-950/90 border border-rose-700/60 text-[7.5px] sm:text-[9px] lg:text-[10px] font-extrabold text-rose-300 leading-tight select-none whitespace-nowrap">
+                  특수
+                </span>
+                )}
                 {isOtherVersionBuff && (
                 <span className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 px-1 rounded bg-zinc-950/85 border border-[#262630] text-[7.5px] sm:text-[9px] lg:text-[10px] font-extrabold font-mono text-amber-400 leading-tight select-none">
                   {resolvedBuff.version}
@@ -117,6 +135,27 @@ export function SortableSquadRow({
         </div>
       </div>
 
+      {isSpecial && (
+        <div className={SQUAD_LIST_STYLES.consumedStrip}>
+          <span className={SQUAD_LIST_STYLES.consumedLabel}>
+            소모 <span className="text-zinc-500 font-bold">({consumedCount}/3 · 한정 5성)</span>
+          </span>
+          <div className="flex gap-1 sm:gap-1.5">
+            {consumedSlots.map((char, slotIdx) => (
+              <DroppableConsumedSlot
+                key={slotIdx}
+                squadIdx={squadIdx}
+                slotIdx={slotIdx}
+                char={char}
+                onEmptyClick={(idx) => onConsumedEmptyClick?.(idx)}
+                onRemove={(idx, sIdx) => onRemoveConsumed?.(idx, sIdx)}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+      </div>
+
       {/* Right: Actions */}
       <div className={SQUAD_LIST_STYLES.actionArea}>
         <button
@@ -135,7 +174,10 @@ const SQUAD_LIST_STYLES = {
   row: 'bg-transparent lg:bg-[#14141a]/70 border-b border-zinc-900 lg:border lg:border-[#262630] rounded-none lg:rounded-2xl p-1 sm:p-3.5 lg:p-5 shadow-none lg:shadow-md flex flex-row items-center justify-between gap-1 sm:gap-3 lg:gap-5 animate-scale-up select-none',
   numberBadgeArea: 'flex items-center gap-1 sm:gap-2 lg:gap-4 select-none flex-shrink-0',
   numberText: 'text-lg sm:text-2xl lg:text-4xl font-black font-mono text-zinc-500 tracking-wider',
-  slotsArea: 'flex flex-row gap-1 sm:gap-3 lg:gap-4 flex-1 justify-center max-w-xl',
+  centerColumn: 'flex flex-col items-center gap-1.5 sm:gap-2 flex-1 min-w-0',
+  slotsArea: 'flex flex-row gap-1 sm:gap-3 lg:gap-4 w-full justify-center max-w-xl',
+  consumedStrip: 'flex items-center justify-center gap-2 sm:gap-3 px-2 py-1 rounded-lg sm:rounded-xl bg-rose-950/15 border border-rose-900/40',
+  consumedLabel: 'text-[9px] sm:text-[11px] font-extrabold text-rose-300 whitespace-nowrap select-none',
   actionArea: 'flex items-center justify-end select-none flex-shrink-0 min-w-[36px] sm:min-w-[48px]',
   deleteBtn: 'text-[9.5px] sm:text-[11px] lg:text-[12px] font-bold text-rose-400 hover:text-rose-300 bg-rose-950/20 hover:bg-rose-950/40 border border-rose-900/40 px-2 sm:px-2.5 py-1 rounded-lg cursor-pointer transition-colors whitespace-nowrap',
 }

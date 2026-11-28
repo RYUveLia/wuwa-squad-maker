@@ -105,3 +105,46 @@ describe('inferSetVersion (세트 단위 추천)', () => {
     expect(inferSetVersion([row([])])).toBeNull()
   })
 })
+
+describe('sanitizeSquadsForVersion: 특수 회로', () => {
+  const SPECIAL = '4.0:special-enhance'
+  const withConsumed = (ids: string[], consumed: (string | null)[]) => ({
+    ...row(ids, SPECIAL),
+    consumedCharacters: consumed.map(id => (id ? char(id) : null))
+  })
+  const consumedIds = (r: { consumedCharacters?: ({ id: string } | null)[] }) => (r.consumedCharacters ?? []).map(c => c?.id ?? null)
+
+  it('같은 버전이면 소모 공명자 유지', () => {
+    const result = sanitizeSquadsForVersion([withConsumed(['jinhsi'], ['jiyan', 'camellya', null])], '4.0', { resetCircuits: false })
+    expect(consumedIds(result.rows[0])).toEqual(['jiyan', 'camellya', null])
+    expect(result.removedOverLimit).toBe(0)
+  })
+
+  it('회로 초기화 시 소모 공명자도 사라지고 제외 수로 세지 않는다', () => {
+    const result = sanitizeSquadsForVersion([withConsumed(['jinhsi'], ['jiyan'])], '4.0', { resetCircuits: true })
+    expect(result.rows[0].consumedCharacters).toBeUndefined()
+    expect(result.removedOverLimit).toBe(0)
+  })
+
+  it('편성된 공명자·중복·상시 5성 소모는 제외', () => {
+    const result = sanitizeSquadsForVersion(
+      [withConsumed(['jinhsi'], ['jinhsi', 'verina', 'jiyan']), withConsumed(['changli'], ['jiyan', 'camellya', null])],
+      '4.0',
+      { resetCircuits: false }
+    )
+    expect(consumedIds(result.rows[0])).toEqual([null, null, 'jiyan'])
+    expect(consumedIds(result.rows[1])).toEqual([null, 'camellya', null])
+    expect(result.removedOverLimit).toBe(3)
+  })
+
+  it('특수 회로는 앞쪽 2개 파티만 유지', () => {
+    const result = sanitizeSquadsForVersion(
+      [withConsumed(['jinhsi'], []), withConsumed(['changli'], []), withConsumed(['camellya'], ['jiyan'])],
+      '4.0',
+      { resetCircuits: false }
+    )
+    expect(result.rows.map(r => r.circuitBuffId)).toEqual([SPECIAL, SPECIAL, null])
+    expect(result.rows[2].consumedCharacters).toBeUndefined()
+    expect(result.clearedCircuits).toBe(1)
+  })
+})

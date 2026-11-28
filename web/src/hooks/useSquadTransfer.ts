@@ -145,7 +145,8 @@ export function useSquadTransfer({ boards, showToast, requestConfirm, closeImpor
     const rows: SquadRow[] = parsed.squads.map((item, i) => ({
       id: createSquadRowId(i),
       characters: item.characters,
-      circuitBuffId: item.circuitBuffId
+      circuitBuffId: item.circuitBuffId,
+      ...(item.consumedCharacters ? { consumedCharacters: item.consumedCharacters } : {})
     }))
     const hasVersion = !!parsed.version && GAME_VERSIONS.includes(parsed.version)
     const inferred = hasVersion ? null : inferSetVersion(rows)

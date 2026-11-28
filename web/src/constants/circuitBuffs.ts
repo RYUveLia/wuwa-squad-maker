@@ -7,6 +7,8 @@ export interface CircuitBuff {
   description: string
   descriptionEn: string
   iconUrl: string
+  /** 특수 회로 (사용 시 공명자 3명의 피로도를 전부 소모) */
+  special?: boolean
 }
 
 // 3.5 특이점 확장 회로 버프 목록 (Tower 12 / S2 단계1)
@@ -198,6 +200,30 @@ export const CIRCUIT_BUFFS_BY_VERSION: Record<string, CircuitBuff[]> = {
   '4.0': CIRCUIT_BUFFS_4_0
 }
 
+/** 특수 회로가 도입된 버전. 이 버전부터 모든 지원 버전에 특수 회로를 등록한다 (테스트로 확인) */
+export const SPECIAL_CIRCUIT_SINCE = '4.0'
+
+// 버전별 특수 회로 (일반 회로 4종과 별도. check:buff의 nanoka 대조 대상이 아님)
+// 4.0: 공식 데이터 공개 전 임시 값 — 이름·효과·아이콘이 나오면 교체 (id를 바꾸면 저장된 선택값은 해제됨)
+export const SPECIAL_CIRCUIT_BUFFS_BY_VERSION: Record<string, CircuitBuff[]> = {
+  '4.0': [
+    {
+      id: 'special-enhance',
+      name: '특수 강화',
+      nameEn: 'Special Enhancement',
+      description: '전투 능력을 크게 향상시키는 특수 회로. 사용 시 한정 5성 공명자 3명을 추가로 골라야 하며, 고른 공명자의 피로도는 모두 소모된다. (상세 효과 미공개 · 임시 데이터)',
+      descriptionEn: 'A special circuit that greatly boosts combat power. Requires 3 additional limited 5-star Resonators, whose fatigue is fully consumed. (Details TBA · placeholder data)',
+      iconUrl: '/circuits/T_Iconpropertyredattack_UI.webp',
+      special: true
+    }
+  ]
+}
+
+/** 해당 버전에서 고를 수 있는 모든 회로 (일반 4종 + 특수) */
+export function getVersionCircuits(version: string): CircuitBuff[] {
+  return [...(CIRCUIT_BUFFS_BY_VERSION[version] ?? []), ...(SPECIAL_CIRCUIT_BUFFS_BY_VERSION[version] ?? [])]
+}
+
 export interface ResolvedCircuitBuff {
   version: string
   buff: CircuitBuff
@@ -221,7 +247,7 @@ export function resolveCircuitBuff(key: string | null | undefined): ResolvedCirc
   if (sepIdx !== -1) {
     const version = key.slice(0, sepIdx)
     const buffId = key.slice(sepIdx + 1)
-    const buff = CIRCUIT_BUFFS_BY_VERSION[version]?.find(b => b.id === buffId)
+    const buff = getVersionCircuits(version).find(b => b.id === buffId)
     return buff ? { version, buff } : null
   }
 

@@ -9,12 +9,21 @@ import { CircuitBuffSelectModal } from '../CircuitBuffSelectModal'
 import { OwnedResonatorModal } from '../OwnedResonatorModal'
 import { ConfirmModal } from '../ConfirmModal'
 import { ImageExportModal } from '../ImageExportModal'
+import { canUseSpecialCircuit, getConsumeCandidates } from '../../utils/specialCircuit'
 
 /** 앱 전역 모달·시트·토스트 */
 export function AppModals({ state }: { state: SquadState }) {
   const { boards, editor, pool, transfer, toast, confirm, ui } = state
-  const { currentVersion, squads, circuitBuffs } = boards
+  const { currentVersion, squads, circuitBuffs, consumedSlots, squadsList } = boards
   const mobileSquadIdx = ui.mobileSquadIdx
+  const consumeSquadIdx = ui.consumeModalSquadIdx
+
+  /** 소모 공명자 선택 시트: 첫 빈 칸에 지정, 3칸이 다 차면 시트 닫기 */
+  const handleConsumeSelect = (char: Character) => {
+    if (consumeSquadIdx === null) return
+    const filled = consumedSlots[consumeSquadIdx]?.filter(Boolean).length ?? 0
+    if (editor.consumeCharacter(char, consumeSquadIdx) && filled === 2) ui.setConsumeModalSquadIdx(null)
+  }
 
   /** 모바일 선택 시트: 해당 파티의 첫 빈 칸에 배치, 3칸이 다 차면 시트 닫기 */
   const handleMobileSelect = (char: Character) => {
@@ -84,6 +93,32 @@ export function AppModals({ state }: { state: SquadState }) {
           version={currentVersion}
           hideMaxedOut={pool.hideMaxedOut}
           setHideMaxedOut={pool.setHideMaxedOut}
+          getConsumedSquadIdx={editor.consumedSquadIndexOf}
+        />
+      )}
+
+      {/* 특수 회로 소모 공명자 선택 시트 (한정 5성 중 미편성·미소모 공명자만) */}
+      {consumeSquadIdx !== null && (
+        <ResonatorSelectModal
+          onSelect={handleConsumeSelect}
+          onClose={() => ui.setConsumeModalSquadIdx(null)}
+          getAssignedSquadIndices={editor.assignedSquadIndicesOf}
+          isCharacterMaxedOut={editor.isMaxed}
+          getMaxDeployment={editor.limitOf}
+          filteredCharacters={getConsumeCandidates(squadsList, consumeSquadIdx, pool.filteredCharacters)}
+          elements={pool.elements}
+          selectedElement={pool.selectedElement}
+          setSelectedElement={pool.setSelectedElement}
+          activeSquadIdx={consumeSquadIdx}
+          currentSquad={consumedSlots[consumeSquadIdx] ?? [null, null, null]}
+          onRemoveSlot={(slotIdx) => editor.requestRemoveConsumed(consumeSquadIdx, slotIdx)}
+          onOpenOwnedSettings={() => ui.setOwnedModalOpen(true)}
+          version={currentVersion}
+          hideMaxedOut={pool.hideMaxedOut}
+          setHideMaxedOut={pool.setHideMaxedOut}
+          headerLabel={`${consumeSquadIdx + 1}번 파티 · 소모`}
+          doneLabel="선택 완료"
+          emptyMessage="소모할 수 있는 한정 5성 공명자가 없습니다. (파티에 편성되지 않은 한정 5성만 고를 수 있습니다)"
         />
       )}
 
@@ -92,6 +127,7 @@ export function AppModals({ state }: { state: SquadState }) {
           squadIdx={ui.circuitModalSquadIdx}
           selectedBuffId={circuitBuffs[ui.circuitModalSquadIdx] || null}
           version={currentVersion}
+          specialAvailable={canUseSpecialCircuit(squadsList, ui.circuitModalSquadIdx)}
           onSelectBuff={editor.selectCircuitBuff}
           onClose={() => ui.setCircuitModalSquadIdx(null)}
         />
@@ -125,6 +161,7 @@ export function AppModals({ state }: { state: SquadState }) {
           isOpen={ui.imageExportModalOpen}
           squads={squads}
           circuitBuffs={circuitBuffs}
+          consumedSlots={consumedSlots}
           version={currentVersion}
           onClose={() => ui.setImageExportModalOpen(false)}
           showToast={toast.showToast}

@@ -118,6 +118,16 @@ export const CIRCUIT_BUFFS_3_7: CircuitBuff[] = [
 - **`resolveCircuitBuff(key)`**: 저장 키로 `{ version, buff }`를 반환합니다. 버전 없는 레거시 ID는 `LIVE_VERSION` → 이전 버전(최신순) → 유출 버전 순으로 검색하여 기존 저장 스쿼드·공유 코드와의 하위 호환성을 유지합니다.
 - 보드 버전과 다른 버전의 회로(레거시 저장값 등)는 파티 슬롯과 이미지 내보내기에 버전이 함께 표시됩니다.
 
+### 2.4 특수 회로 (4.0부터)
+4.0부터 회로 선택 화면에 **특수 회로**가 추가되었습니다. 3.8 이전 보드에는 없습니다.
+- **규칙**: 회로 칸을 차지하므로 일반 회로와 함께 쓸 수 없고(중첩 불가), 보드 전체에서 **최대 2개 파티**까지 사용합니다. 사용하는 파티마다 **한정 5성 공명자 3명**을 골라 피로도를 모두 소모시키며(보드 전체 최대 6명), 소모된 공명자는 어느 파티에도 출전할 수 없습니다.
+  - 한정 5성 = 5성 중 상시 5성(`STANDARD_FIVE_STAR_IDS`: 벨리나·앙코·카카루·능양·감심)과 방랑자를 뺀 공명자 ([`constants/index.ts`](../web/src/constants/index.ts))
+  - 파티에 편성된 공명자, 다른 파티에서 이미 소모한 공명자는 고를 수 없습니다.
+- **데이터**: `SPECIAL_CIRCUIT_BUFFS_BY_VERSION`(일반 회로 4종 `CIRCUIT_BUFFS_BY_VERSION`과 별도, `special: true`). `check:buff`의 nanoka 대조 대상이 아닙니다. 4.0 값은 공식 데이터 공개 전 **임시 값**("특수 강화")이라, 이름·효과·아이콘이 나오면 직접 교체합니다.
+- **새 버전 추가 시**: `SPECIAL_CIRCUIT_SINCE`(4.0) 이후 버전은 특수 회로를 1개씩 등록해야 합니다. `version:add` 스크립트는 특수 회로를 넣지 않으므로 손으로 추가하고, 빠뜨리면 `circuitBuffs.test.ts`가 실패합니다.
+- **저장·코드**: 파티 행의 `consumedCharacters`(3칸)로 저장하고, 편성 코드 v3에는 파티별 `x`(소모 공명자 ID 3칸)로 담습니다. `x`는 선택 필드라 이전 코드와 호환됩니다.
+- **이관·불러오기**: 회로를 초기화하면 소모 공명자도 사라지고, 회로를 유지할 때는 위 규칙(앞쪽 2개 파티, 한정 5성, 미편성, 중복 없음)에 맞는 것만 남깁니다 (`sanitizeSquadsForVersion`). 규칙 로직은 [`utils/specialCircuit.ts`](../web/src/utils/specialCircuit.ts).
+
 ---
 
 ## 3. nanoka.cc 기반 시즌 버프 및 변경 사항 감지

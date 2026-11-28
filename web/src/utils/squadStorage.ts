@@ -5,6 +5,7 @@ import type { SquadRow } from '../types'
 import { GAME_VERSIONS, LIVE_VERSION } from '../constants/versions'
 import { getCharacterById } from './character'
 import { createSquadRowId } from './squadRow'
+import { isSpecialCircuitKey } from './specialCircuit'
 import { isBoardEmpty } from './versionTransfer'
 
 export const STORAGE_KEYS = {
@@ -55,6 +56,7 @@ interface StoredSquadRow {
   id?: string
   characters?: (string | null)[]
   circuitBuffId?: string | null
+  consumedCharacters?: (string | null)[]
 }
 
 /**
@@ -65,14 +67,20 @@ function hydrateSquads(rows: unknown[]): SquadRow[] {
   return rows.flatMap((item, i) => {
     if (!item || typeof item !== 'object' || Array.isArray(item)) return []
     const row = item as StoredSquadRow
-    const ids: unknown[] = Array.isArray(row.characters) ? row.characters : []
-    return [{
-      id: typeof row.id === 'string' && row.id ? row.id : createSquadRowId(i),
-      characters: [0, 1, 2].map(slot => {
+    const toSlots = (value: unknown) => {
+      const ids: unknown[] = Array.isArray(value) ? value : []
+      return [0, 1, 2].map(slot => {
         const id = ids[slot]
         return typeof id === 'string' ? getCharacterById(id) : null
-      }),
-      circuitBuffId: typeof row.circuitBuffId === 'string' && row.circuitBuffId ? row.circuitBuffId : null
+      })
+    }
+    const circuitBuffId = typeof row.circuitBuffId === 'string' && row.circuitBuffId ? row.circuitBuffId : null
+    const consumed = isSpecialCircuitKey(circuitBuffId) ? toSlots(row.consumedCharacters) : []
+    return [{
+      id: typeof row.id === 'string' && row.id ? row.id : createSquadRowId(i),
+      characters: toSlots(row.characters),
+      circuitBuffId,
+      ...(consumed.some(Boolean) ? { consumedCharacters: consumed } : {})
     }]
   })
 }
@@ -81,7 +89,8 @@ function serializeSquads(rows: SquadRow[]): StoredSquadRow[] {
   return rows.map(s => ({
     id: s.id,
     characters: s.characters.map(c => (c ? c.id : null)),
-    circuitBuffId: s.circuitBuffId
+    circuitBuffId: s.circuitBuffId,
+    ...(s.consumedCharacters?.some(Boolean) ? { consumedCharacters: s.consumedCharacters.map(c => (c ? c.id : null)) } : {})
   }))
 }
 

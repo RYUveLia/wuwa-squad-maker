@@ -8,6 +8,8 @@ interface ImageExportModalProps {
   isOpen: boolean
   squads: (Character | null)[][]
   circuitBuffs?: (string | null)[]
+  /** 파티별 특수 회로 소모 공명자 */
+  consumedSlots?: (Character | null)[][]
   version: string
   onClose: () => void
   showToast: (msg: string) => void
@@ -17,6 +19,7 @@ export function ImageExportModal({
   isOpen,
   squads,
   circuitBuffs,
+  consumedSlots,
   version,
   onClose,
   showToast
@@ -235,6 +238,7 @@ export function ImageExportModal({
                     const buffId = circuitBuffs ? circuitBuffs[idx] : null
                     const resolvedBuff = resolveCircuitBuff(buffId)
                     const buff = resolvedBuff?.buff ?? null
+                    const consumed = buff?.special ? (consumedSlots?.[idx] ?? []).filter((c): c is Character => !!c) : []
 
                     return (
                       <div
@@ -291,8 +295,8 @@ export function ImageExportModal({
                                       className="w-full h-full object-contain filter drop-shadow"
                                     />
                                   </div>
-                                  <span className={MODAL_STYLES.circuitNameText}>
-                                    {resolvedBuff && resolvedBuff.version !== version ? `v${resolvedBuff.version} ` : ''}{buff.name.replace(' 강화', '')}
+                                  <span className={buff.special ? MODAL_STYLES.specialCircuitNameText : MODAL_STYLES.circuitNameText}>
+                                    {resolvedBuff && resolvedBuff.version !== version ? `v${resolvedBuff.version} ` : ''}{buff.special ? buff.name : buff.name.replace(' 강화', '')}
                                   </span>
                                 </>
                               ) : (
@@ -312,6 +316,23 @@ export function ImageExportModal({
                             </div>
                           </div>
                         </div>
+
+                        {/* 특수 회로 소모 공명자 (출전 불가) */}
+                        {buff?.special && (
+                          <div className={MODAL_STYLES.consumedStrip}>
+                            <span className={MODAL_STYLES.consumedLabel}>소모 (출전 불가)</span>
+                            {consumed.length > 0 ? (
+                              consumed.map(c => (
+                                <span key={c.id} className={MODAL_STYLES.consumedItem}>
+                                  <img src={c.img} alt={c.name} className={MODAL_STYLES.consumedImg} draggable="false" />
+                                  {c.name}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-[10px] font-bold text-zinc-600">미지정</span>
+                            )}
+                          </div>
+                        )}
                       </div>
                     )
                   })}
@@ -370,7 +391,7 @@ const MODAL_STYLES = {
   boardDateBadge: 'text-xs font-mono font-bold text-amber-400 bg-[#14141a] border border-[#262630] px-2.5 py-1 rounded-md',
   
   squadsGrid: 'grid grid-cols-2 gap-3.5',
-  squadCard: 'bg-[#14141a] border border-[#262630] rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-2 shadow-md overflow-hidden',
+  squadCard: 'bg-[#14141a] border border-[#262630] rounded-2xl p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2 shadow-md overflow-hidden',
   squadNumberArea: 'flex items-center justify-center flex-shrink-0 w-8 sm:w-9',
   squadNumberText: 'text-lg sm:text-xl font-black font-mono text-zinc-500 tracking-wider',
   slotsRow: 'flex flex-row gap-1.5 sm:gap-2 items-center justify-center flex-1',
@@ -378,6 +399,11 @@ const MODAL_STYLES = {
   slotBox: 'w-full aspect-square rounded-xl bg-[#09090d] border relative overflow-hidden flex flex-col items-center justify-center shadow-inner',
   slotNameText: 'mt-1 text-[10px] sm:text-[11px] font-bold text-zinc-200 truncate w-full text-center whitespace-nowrap leading-tight',
   circuitBox: 'w-full aspect-square rounded-xl border border-solid border-[#262630] bg-[#09090d] p-1 flex items-center justify-center shadow-inner',
+  specialCircuitNameText: 'mt-1 text-[10px] sm:text-[11px] font-bold text-rose-300 truncate w-full text-center whitespace-nowrap leading-tight',
+  consumedStrip: 'basis-full flex items-center gap-2 px-2 py-1 rounded-lg bg-rose-950/15 border border-rose-900/40',
+  consumedLabel: 'text-[10px] font-extrabold text-rose-300 whitespace-nowrap',
+  consumedItem: 'flex items-center gap-1 text-[10px] font-bold text-zinc-300 whitespace-nowrap',
+  consumedImg: 'w-6 h-6 rounded-md object-cover grayscale-[60%] opacity-80 border border-rose-900/60',
   circuitNameText: 'mt-1 text-[10px] sm:text-[11px] font-bold text-zinc-200 truncate w-full text-center whitespace-nowrap leading-tight',
   charImage: 'w-full h-full object-cover',
   emptySlot: 'flex flex-col items-center justify-center text-zinc-600',
