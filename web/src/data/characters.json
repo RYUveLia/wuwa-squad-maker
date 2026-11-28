@@ -578,5 +578,25 @@
     "weapon": "Pistols",
     "releaseVersion": 3.81,
     "img": "/characters/lily.png"
+  },
+  {
+    "id": "anna",
+    "name": "안나",
+    "enName": "Anna",
+    "rarity": 5,
+    "element": "Fusion",
+    "weapon": "Rectifier",
+    "releaseVersion": 4.01,
+    "img": "/characters/anna.png"
+  },
+  {
+    "id": "lucielle",
+    "name": "루시엘",
+    "enName": "Lucielle",
+    "rarity": 5,
+    "element": "Spectro",
+    "weapon": "Pistols",
+    "releaseVersion": 4.02,
+    "img": "/characters/lucielle.png"
   }
 ]
