@@ -60,3 +60,21 @@ describe('이전 형식 호환', () => {
     expect(parseImportText('   ')).toBeNull()
   })
 })
+
+describe('특수 회로 피로도 소진 공명자 (v3 코드의 x)', () => {
+  it('피로도 소진 공명자가 있으면 x로 담고 왕복 변환된다', () => {
+    const code = generateExportText(
+      [{ characters: [char('jinhsi'), null, null], circuitBuffId: '4.0:special-enhance', consumedCharacters: [char('jiyan'), null, char('camellya')] }],
+      '4.0'
+    )
+    expect(JSON.parse(atob(code)).s[0].x).toEqual(['jiyan', null, 'camellya'])
+    const parsed = parseImportText(code)
+    expect(parsed?.squads[0].consumedCharacters?.map(c => c?.id ?? null)).toEqual(['jiyan', null, 'camellya'])
+  })
+
+  it('피로도 소진 공명자가 없으면 x를 넣지 않는다 (이전 코드와 같은 모양)', () => {
+    const code = generateExportText([{ characters: [char('jinhsi'), null, null], circuitBuffId: null }], '4.0')
+    expect(JSON.parse(atob(code)).s[0]).not.toHaveProperty('x')
+    expect(parseImportText(code)?.squads[0]).not.toHaveProperty('consumedCharacters')
+  })
+})

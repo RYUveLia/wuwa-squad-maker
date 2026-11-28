@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { SquadRow } from '../types'
 import { GAME_VERSIONS } from '../constants/versions'
 import { createEmptySquads } from '../utils/squadRow'
+import { getConsumedSlots } from '../utils/specialCircuit'
 import { loadSelectedVersion, loadSquadsByVersion, saveSelectedVersion, saveSquadsByVersion } from '../utils/squadStorage'
 
 type BoardUpdater = SquadRow[] | ((prev: SquadRow[]) => SquadRow[])
@@ -23,6 +24,8 @@ export function useVersionBoards() {
   const squadsList: SquadRow[] = squadsByVersion[currentVersion] ?? []
   const squads = squadsList.map(s => s.characters)
   const circuitBuffs = squadsList.map(s => s.circuitBuffId)
+  /** 파티별 특수 회로 피로도 소진 공명자 3칸 */
+  const consumedSlots = squadsList.map(s => getConsumedSlots(s))
   const squadIds = squadsList.map(s => s.id)
 
   /** 현재 보드만 갱신 */
@@ -56,6 +59,7 @@ export function useVersionBoards() {
     squadsList,
     squads,
     circuitBuffs,
+    consumedSlots,
     squadIds,
     updateCurrentBoard,
     replaceBoard,

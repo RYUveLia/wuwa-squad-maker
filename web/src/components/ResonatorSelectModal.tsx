@@ -29,6 +29,15 @@ interface ResonatorSelectModalProps {
   // Hide Maxed Out states
   hideMaxedOut: boolean
   setHideMaxedOut: (val: boolean) => void
+
+  /** 헤더 배지 문구 (기본: "N번 파티") */
+  headerLabel?: string
+  /** 완료 버튼 문구 (기본: "편성 완료") */
+  doneLabel?: string
+  /** 후보가 없을 때 안내 문구 */
+  emptyMessage?: string
+  /** 특수 회로로 피로도를 소진시킨 파티 인덱스 (도감 카드 배지용) */
+  getConsumedSquadIdx?: (charId: string) => number | null
 }
 
 export function ResonatorSelectModal({
@@ -47,7 +56,11 @@ export function ResonatorSelectModal({
   onOpenOwnedSettings,
   version,
   hideMaxedOut,
-  setHideMaxedOut
+  setHideMaxedOut,
+  headerLabel,
+  doneLabel = '편성 완료',
+  emptyMessage,
+  getConsumedSquadIdx
 }: ResonatorSelectModalProps) {
   return (
     <div className={COMMON_STYLES.modalOverlay} onClick={onClose}>
@@ -59,7 +72,7 @@ export function ResonatorSelectModal({
         <div className={SELECT_MODAL_STYLES.header}>
           <div className={SELECT_MODAL_STYLES.headerLeft}>
             <span className={SELECT_MODAL_STYLES.partyBadge}>
-              {activeSquadIdx + 1}번 파티
+              {headerLabel ?? `${activeSquadIdx + 1}번 파티`}
             </span>
             {/* 미니 3 슬롯 */}
             <div className={SELECT_MODAL_STYLES.miniSlotsArea}>
@@ -91,7 +104,7 @@ export function ResonatorSelectModal({
             onClick={onClose}
             className={SELECT_MODAL_STYLES.doneBtn}
           >
-            편성 완료
+            {doneLabel}
           </button>
         </div>
 
@@ -133,6 +146,9 @@ export function ResonatorSelectModal({
 
         {/* Characters Scroller */}
         <div className={SELECT_MODAL_STYLES.scroller}>
+          {filteredCharacters.length === 0 && emptyMessage && (
+            <p className="col-span-4 text-center text-xs text-zinc-500 py-6 break-keep">{emptyMessage}</p>
+          )}
           {filteredCharacters.map((char) => {
             const assignedSquadIndices = getAssignedSquadIndices(char.id)
             const maxAllowed = getMaxDeployment(char.id)
@@ -148,6 +164,7 @@ export function ResonatorSelectModal({
                 onClick={() => onSelect(char)}
                 isDraggable={false}
                 isSeasonBuff={getSeasonBuffInfo(version).character?.id === char.id}
+                consumedSquadIdx={getConsumedSquadIdx?.(char.id) ?? null}
               />
             )
           })}

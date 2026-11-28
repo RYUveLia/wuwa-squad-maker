@@ -1,10 +1,28 @@
 import { describe, expect, it } from 'vitest'
-import { CIRCUIT_BUFFS_BY_VERSION, resolveCircuitBuff, toCircuitBuffKey } from './circuitBuffs'
-import { GAME_VERSIONS, LIVE_VERSION, getLegacySearchOrder } from './versions'
+import {
+  CIRCUIT_BUFFS_BY_VERSION,
+  SPECIAL_CIRCUIT_BUFFS_BY_VERSION,
+  SPECIAL_CIRCUIT_SINCE,
+  resolveCircuitBuff,
+  toCircuitBuffKey
+} from './circuitBuffs'
+import { GAME_VERSIONS, LIVE_VERSION, getLegacySearchOrder, versionToNumber } from './versions'
 
 describe('회로 버프 데이터', () => {
   it('지원하는 모든 버전에 회로 4개씩', () => {
     for (const v of GAME_VERSIONS) expect(CIRCUIT_BUFFS_BY_VERSION[v]).toHaveLength(4)
+  })
+
+  // 새 버전(4.1 등)을 추가하면 SPECIAL_CIRCUIT_BUFFS_BY_VERSION에도 등록해야 이 테스트가 통과한다
+  it(`특수 회로는 ${SPECIAL_CIRCUIT_SINCE}부터: 이전 버전엔 없고, 이후 버전엔 1개씩`, () => {
+    for (const v of GAME_VERSIONS) {
+      const specials = SPECIAL_CIRCUIT_BUFFS_BY_VERSION[v] ?? []
+      if (versionToNumber(v) < versionToNumber(SPECIAL_CIRCUIT_SINCE)) expect(specials, v).toHaveLength(0)
+      else {
+        expect(specials, v).toHaveLength(1)
+        expect(specials[0].special, v).toBe(true)
+      }
+    }
   })
 })
 

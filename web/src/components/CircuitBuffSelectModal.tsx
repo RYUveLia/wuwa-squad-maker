@@ -1,16 +1,20 @@
 import { useEffect } from 'react'
 import {
   CIRCUIT_BUFFS_BY_VERSION,
+  SPECIAL_CIRCUIT_BUFFS_BY_VERSION,
   resolveCircuitBuff,
   toCircuitBuffKey,
   type CircuitBuff
 } from '../constants/circuitBuffs'
 import { COMMON_STYLES } from '../styles/theme'
+import { MAX_SPECIAL_CIRCUIT_SQUADS } from '../utils/specialCircuit'
 
 interface CircuitBuffSelectModalProps {
   squadIdx: number
   selectedBuffId: string | null
   version: string
+  /** 이 파티가 특수 회로를 고를 수 있는지 (다른 파티가 이미 최대 수만큼 쓰면 false) */
+  specialAvailable: boolean
   onSelectBuff: (squadIdx: number, buffId: string | null) => void
   onClose: () => void
 }
@@ -19,6 +23,7 @@ export function CircuitBuffSelectModal({
   squadIdx,
   selectedBuffId,
   version,
+  specialAvailable,
   onSelectBuff,
   onClose
 }: CircuitBuffSelectModalProps) {
@@ -37,6 +42,7 @@ export function CircuitBuffSelectModal({
   // 선택된 버전 보드의 회로 버프만 노출
   const selected = resolveCircuitBuff(selectedBuffId)
   const buffsOfVersion = CIRCUIT_BUFFS_BY_VERSION[version] ?? []
+  const specialBuffsOfVersion = SPECIAL_CIRCUIT_BUFFS_BY_VERSION[version] ?? []
 
   const handleSelect = (buff: CircuitBuff) => {
     // 이미 선택된 버프를 다시 누르면 선택 해제
@@ -48,6 +54,69 @@ export function CircuitBuffSelectModal({
   const handleClear = () => {
     onSelectBuff(squadIdx, null)
     onClose()
+  }
+
+  const renderBuffCard = (buff: CircuitBuff, disabled: boolean) => {
+    const isSelected = selected?.version === version && selected.buff.id === buff.id
+
+    return (
+      <button
+        key={buff.id}
+        type="button"
+        onClick={() => !disabled && handleSelect(buff)}
+        disabled={disabled}
+        className={`flex flex-col text-left p-3 sm:p-3.5 rounded-xl border transition-all duration-200 relative group ${
+          disabled ? 'opacity-40 cursor-not-allowed bg-[#14141a] border-[#262630]' : 'cursor-pointer'
+        } ${
+          disabled
+            ? ''
+            : isSelected
+              ? 'bg-amber-950/20 border-amber-400 shadow-[0_0_15px_rgba(251,189,35,0.15)] ring-1 ring-amber-400/50'
+              : buff.special
+                ? 'bg-rose-950/10 border-rose-900/60 hover:bg-rose-950/20 hover:border-rose-500/60'
+                : 'bg-[#14141a] border-[#262630] hover:bg-[#1a1a22] hover:border-zinc-700'
+        }`}
+      >
+        {/* Header with Icon & Title */}
+        <div className="flex items-center gap-3">
+          <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center p-1.5 flex-shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+            isSelected ? 'bg-amber-400/20 border border-amber-400/50' : 'bg-[#09090d] border border-[#262630]'
+          }`}>
+            <img 
+              src={buff.iconUrl} 
+              alt={buff.name} 
+              className="w-full h-full object-contain filter drop-shadow"
+              crossOrigin="anonymous"
+            />
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-1">
+              <h3 className={`text-xs sm:text-sm font-bold truncate ${
+                isSelected ? 'text-amber-400' : 'text-zinc-100 group-hover:text-amber-300'
+              }`}>
+                {buff.name}
+              </h3>
+              {isSelected && (
+                <span className="text-[10px] font-extrabold text-amber-400 bg-amber-950/50 border border-amber-500/40 px-1.5 py-0.5 rounded">
+                  선택됨
+                </span>
+              )}
+            </div>
+            <p className="text-[9.5px] sm:text-[10px] text-zinc-500 font-mono truncate">
+              {buff.nameEn}
+            </p>
+          </div>
+        </div>
+
+        {/* Description */}
+        <div className="mt-2.5 pt-2 border-t border-[#262630]/60 flex-1">
+          <p className="text-[11px] sm:text-xs text-zinc-300 leading-relaxed break-keep whitespace-pre-line">
+            {buff.description}
+          </p>
+        </div>
+      </button>
+    )
   }
 
   return (
@@ -82,61 +151,19 @@ export function CircuitBuffSelectModal({
 
         {/* Buff Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5 my-4 max-h-[60vh] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent">
-          {buffsOfVersion.map((buff) => {
-            const isSelected = selected?.version === version && selected.buff.id === buff.id
+          {buffsOfVersion.map(buff => renderBuffCard(buff, false))}
 
-            return (
-              <button
-                key={buff.id}
-                type="button"
-                onClick={() => handleSelect(buff)}
-                className={`flex flex-col text-left p-3 sm:p-3.5 rounded-xl border transition-all duration-200 cursor-pointer relative group ${
-                  isSelected
-                    ? 'bg-amber-950/20 border-amber-400 shadow-[0_0_15px_rgba(251,189,35,0.15)] ring-1 ring-amber-400/50'
-                    : 'bg-[#14141a] border-[#262630] hover:bg-[#1a1a22] hover:border-zinc-700'
-                }`}
-              >
-                {/* Header with Icon & Title */}
-                <div className="flex items-center gap-3">
-                  <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center p-1.5 flex-shrink-0 transition-transform duration-200 group-hover:scale-105 ${
-                    isSelected ? 'bg-amber-400/20 border border-amber-400/50' : 'bg-[#09090d] border border-[#262630]'
-                  }`}>
-                    <img 
-                      src={buff.iconUrl} 
-                      alt={buff.name} 
-                      className="w-full h-full object-contain filter drop-shadow"
-                      crossOrigin="anonymous"
-                    />
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1">
-                      <h3 className={`text-xs sm:text-sm font-bold truncate ${
-                        isSelected ? 'text-amber-400' : 'text-zinc-100 group-hover:text-amber-300'
-                      }`}>
-                        {buff.name}
-                      </h3>
-                      {isSelected && (
-                        <span className="text-[10px] font-extrabold text-amber-400 bg-amber-950/50 border border-amber-500/40 px-1.5 py-0.5 rounded">
-                          선택됨
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[9.5px] sm:text-[10px] text-zinc-500 font-mono truncate">
-                      {buff.nameEn}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Description */}
-                <div className="mt-2.5 pt-2 border-t border-[#262630]/60 flex-1">
-                  <p className="text-[11px] sm:text-xs text-zinc-300 leading-relaxed break-keep whitespace-pre-line">
-                    {buff.description}
-                  </p>
-                </div>
-              </button>
-            )
-          })}
+          {specialBuffsOfVersion.length > 0 && (
+            <div className="sm:col-span-2 mt-1 pt-3 border-t border-[#262630]">
+              <h3 className="text-xs sm:text-sm font-black text-rose-300">특수 회로</h3>
+              <p className="text-[10.5px] sm:text-[11px] text-zinc-400 mt-0.5 break-keep">
+                회로 칸을 차지하므로 일반 회로와 함께 쓸 수 없습니다. 보드 전체에서 최대 {MAX_SPECIAL_CIRCUIT_SQUADS}개 파티까지 사용할 수 있고,
+                사용하는 파티마다 한정 5성 공명자 3명의 피로도를 모두 소진(0)시킵니다 → 출전 불가.
+                {!specialAvailable && <span className="text-rose-400 font-bold"> 이미 다른 {MAX_SPECIAL_CIRCUIT_SQUADS}개 파티에서 사용 중입니다.</span>}
+              </p>
+            </div>
+          )}
+          {specialBuffsOfVersion.map(buff => renderBuffCard(buff, !specialAvailable))}
         </div>
 
         {/* Footer */}

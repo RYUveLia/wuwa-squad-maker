@@ -10,6 +10,8 @@ interface DraggableCharacterCardProps {
   maxAllowed: number
   isDraggable?: boolean
   isSeasonBuff?: boolean
+  /** 특수 회로로 피로도를 소진시킨 파티 인덱스 (없으면 null) */
+  consumedSquadIdx?: number | null
 }
 
 export function DraggableCharacterCard({
@@ -19,7 +21,8 @@ export function DraggableCharacterCard({
   isMaxedOut,
   maxAllowed,
   isDraggable = true,
-  isSeasonBuff = false
+  isSeasonBuff = false,
+  consumedSquadIdx = null
 }: DraggableCharacterCardProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `pool-char-${char.id}`,
@@ -64,6 +67,14 @@ export function DraggableCharacterCard({
           draggable="false"
         />
         
+        {consumedSquadIdx !== null && (
+          <div className={DEPLOYED_OVERLAY_CLASS(true)}>
+            <span className={CONSUMED_BADGE_CLASS}>
+              P{consumedSquadIdx + 1} 피로도 0
+            </span>
+          </div>
+        )}
+
         {isAssigned && (
           <div className={DEPLOYED_OVERLAY_CLASS(isMaxedOut)}>
             <span className={DEPLOYED_BADGE_CLASS}>
@@ -105,6 +116,7 @@ const DEPLOYED_OVERLAY_CLASS = (isMaxedOut: boolean) => `absolute inset-0 flex i
   isMaxedOut ? 'bg-black/75' : 'bg-transparent'
 }`
 const DEPLOYED_BADGE_CLASS = 'text-[9.5px] sm:text-xs md:text-sm font-extrabold text-amber-400 tracking-wider bg-[#09090d] border border-amber-500/40 px-1.5 sm:px-2.5 py-0.5 rounded shadow select-none'
+const CONSUMED_BADGE_CLASS = 'text-[9.5px] sm:text-xs md:text-sm font-extrabold text-rose-300 tracking-wider bg-[#09090d] border border-rose-500/50 px-1.5 sm:px-2.5 py-0.5 rounded shadow select-none whitespace-nowrap'
 const NAME_CLASS = 'mt-1 text-[10.5px] sm:text-xs md:text-[13px] font-bold text-zinc-300 group-hover:text-zinc-100 transition-colors truncate w-full text-center whitespace-nowrap overflow-hidden leading-tight'
 const TAG_AREA_CLASS = 'mt-1 select-none flex flex-wrap items-center justify-center gap-0.5 sm:gap-1 w-full font-bold'
 const ELEMENT_BADGE_CLASS = (elementColor: string) => `px-1 sm:px-1.5 py-0.5 rounded border text-[9px] sm:text-[10.5px] md:text-[11px] whitespace-nowrap leading-none ${elementColor}`

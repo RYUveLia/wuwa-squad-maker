@@ -9,7 +9,7 @@ import {
   markVersionMigrated,
   saveSquadsByVersion
 } from './squadStorage'
-import { row, summarize } from '../test/fixtures'
+import { char, row, summarize } from '../test/fixtures'
 import { LIVE_VERSION } from '../constants/versions'
 
 /** Map 기반 localStorage 대역 */
@@ -122,5 +122,23 @@ describe('사용자 설정', () => {
     expect(loadSelectedVersion()).toBe(LIVE_VERSION)
     expect(loadSquadsByVersion()).toEqual({})
     expect(() => saveSquadsByVersion({})).not.toThrow()
+  })
+})
+
+describe('특수 회로 피로도 소진 공명자 저장', () => {
+  it('특수 회로 파티의 피로도 소진 공명자는 저장 후 복원된다', () => {
+    const special = { ...row(['jinhsi'], '4.0:special-enhance'), consumedCharacters: [char('jiyan'), null, null] }
+    saveSquadsByVersion({ '4.0': [special, row(['changli'])] })
+    const loaded = loadSquadsByVersion()['4.0']
+    expect(loaded[0].consumedCharacters?.map(c => c?.id ?? null)).toEqual(['jiyan', null, null])
+    expect(loaded[1]).not.toHaveProperty('consumedCharacters')
+  })
+
+  it('특수 회로가 아닌 파티에 남은 피로도 소진 값은 무시한다', () => {
+    localStorage.setItem(
+      STORAGE_KEYS.squadsByVersion,
+      JSON.stringify({ '4.0': [{ id: 'a', characters: ['jinhsi'], circuitBuffId: '4.0:T_Iconpropertyredcrit_UI', consumedCharacters: ['jiyan'] }] })
+    )
+    expect(loadSquadsByVersion()['4.0'][0]).not.toHaveProperty('consumedCharacters')
   })
 })

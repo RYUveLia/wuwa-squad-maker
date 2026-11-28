@@ -5,9 +5,10 @@
 import type { Character, SquadRow } from '../types'
 import { ROVER_IDS } from '../constants'
 import { createEmptySquadRow } from './squadRow'
-import { CIRCUIT_BUFFS_BY_VERSION, toCircuitBuffKey } from '../constants/circuitBuffs'
+import { getVersionCircuits, toCircuitBuffKey } from '../constants/circuitBuffs'
 import { GAME_VERSIONS, LEAK_VERSIONS, LIVE_VERSION, isReleaseUndecided, versionToNumber } from '../constants/versions'
 import { getMaxDeployment, isAvailableInVersion } from './character'
+import { MAX_SPECIAL_CIRCUIT_SQUADS, getConsumedSlots, isLimitedFiveStar, isSpecialCircuitKey } from './specialCircuit'
 
 
 /** 파티의 공명자가 모두 출시된 버전 목록 */
@@ -23,9 +24,9 @@ export function getCircuitVersions(circuitKey: string | null): string[] {
   if (sepIdx !== -1) {
     const version = circuitKey.slice(0, sepIdx)
     const buffId = circuitKey.slice(sepIdx + 1)
-    return CIRCUIT_BUFFS_BY_VERSION[version]?.some(b => b.id === buffId) ? [version] : []
+    return getVersionCircuits(version).some(b => b.id === buffId) ? [version] : []
   }
-  return GAME_VERSIONS.filter(v => CIRCUIT_BUFFS_BY_VERSION[v]?.some(b => b.id === circuitKey))
+  return GAME_VERSIONS.filter(v => getVersionCircuits(v).some(b => b.id === circuitKey))
 }
 
 /** 대상 버전에 맞는 회로 저장 키로 변환 (대상 버전에 없는 회로면 null = 초기화) */
@@ -34,7 +35,7 @@ export function toVersionedCircuitKey(circuitKey: string | null, version: string
   const sepIdx = circuitKey.indexOf(':')
   const buffId = sepIdx !== -1 ? circuitKey.slice(sepIdx + 1) : circuitKey
   if (sepIdx !== -1 && circuitKey.slice(0, sepIdx) !== version) return null
-  return CIRCUIT_BUFFS_BY_VERSION[version]?.some(b => b.id === buffId) ? toCircuitBuffKey(version, buffId) : null
+  return getVersionCircuits(version).some(b => b.id === buffId) ? toCircuitBuffKey(version, buffId) : null
 }
 
 /** 후보 중 추천 버전: 라이브 버전 → 라이브 이전 최신 버전 → 남은 것 중 최신(유출) 순 */
@@ -110,7 +111,7 @@ export function sanitizeSquadsForVersion(
   let removedOverLimit = 0
   let clearedCircuits = 0
 
-  const sanitized = rows.map(row => {
+  const sanitized: SquadRow[] = rows.map(row => {
     const characters = row.characters.map(char => {
       if (!char) return null
       if (!isAvailableInVersion(char, version)) {
@@ -135,7 +136,35 @@ export function sanitizeSquadsForVersion(
     })
     const circuitBuffId = resetCircuits ? null : toVersionedCircuitKey(row.circuitBuffId, version)
     if (!resetCircuits && row.circuitBuffId && !circuitBuffId) clearedCircuits++
-    return { ...row, characters, circuitBuffId }
+    const { consumedCharacters: _consumed, ...rest } = row
+    return { ...rest, characters, circuitBuffId }
+  })
+
+  // 특수 회로: 앞쪽 파티부터 MAX_SPECIAL_CIRCUIT_SQUADS개까지만 유지, 피로도 소진 공명자는 규칙에 맞는 것만 유지
+  // (대상 버전 출시 한정 5성 + 어느 파티에도 편성되지 않음 + 다른 파티에서 소진시키지 않음)
+  // 회로가 초기화·삭제된 파티의 피로도 소진 공명자는 회로와 함께 사라지므로 따로 세지 않는다
+  const deployedIds = new Set(sanitized.flatMap(r => r.characters.filter((c): c is Character => !!c).map(c => c.id)))
+  const consumedIds = new Set<string>()
+  let specialCount = 0
+  sanitized.forEach((row, i) => {
+    if (!isSpecialCircuitKey(row.circuitBuffId)) return
+    if (specialCount >= MAX_SPECIAL_CIRCUIT_SQUADS) {
+      row.circuitBuffId = null
+      clearedCircuits++
+      return
+    }
+    specialCount++
+    const consumed = getConsumedSlots(rows[i]).map(char => {
+      if (!char) return null
+      const ok = isAvailableInVersion(char, version) && isLimitedFiveStar(char) && !deployedIds.has(char.id) && !consumedIds.has(char.id)
+      if (!ok) {
+        removedOverLimit++
+        return null
+      }
+      consumedIds.add(char.id)
+      return char
+    })
+    if (consumed.some(Boolean)) row.consumedCharacters = consumed
   })
 
   const kept = sanitized.filter((row, i) => {

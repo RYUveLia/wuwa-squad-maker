@@ -4,11 +4,22 @@ import type { Character } from '../types'
 export interface SquadExportInput {
   characters: (Character | null)[]
   circuitBuffId?: string | null
+  consumedCharacters?: (Character | null)[]
 }
 
 export interface DecodedSquadResult {
   characters: (Character | null)[]
   circuitBuffId: string | null
+  /** 특수 회로 피로도 소진 공명자 (v3 코드의 `x`, 없으면 생략) */
+  consumedCharacters?: (Character | null)[]
+}
+
+const toSlotIds = (chars: (Character | null)[]) => chars.map(char => (char ? char.id : null))
+
+/** ID 배열 → 공명자 3칸 */
+function toSlots(ids: unknown): (Character | null)[] {
+  const list: unknown[] = Array.isArray(ids) ? ids : []
+  return [0, 1, 2].map(i => (typeof list[i] === 'string' ? getCharacterById(list[i] as string) : null))
 }
 
 /** 디코딩 결과: version은 v3 코드에만 존재 (이전 코드는 null) */
@@ -60,14 +71,13 @@ export function encodeSquads(squads: SquadExportInput[] | (Character | null)[][]
   const normalized = squads
     .map(item => {
       if (Array.isArray(item)) {
-        return {
-          c: item.map(char => (char ? char.id : null)),
-          b: null
-        }
+        return { c: toSlotIds(item), b: null }
       }
+      const consumed = item.consumedCharacters?.some(Boolean) ? { x: toSlotIds(item.consumedCharacters) } : {}
       return {
-        c: item.characters.map(char => (char ? char.id : null)),
-        b: item.circuitBuffId || null
+        c: toSlotIds(item.characters),
+        b: item.circuitBuffId || null,
+        ...consumed
       }
     })
     .filter(item => item.c.some(id => id !== null) || item.b !== null)
@@ -90,15 +100,18 @@ export function decodeSquads(code: string): DecodedSquadResult[] | null {
 
     // v3 형식: { v: 3, ver: '3.7', s: [...] } / v2 형식: { v: 2, s: [ { c: [...], b: '...' } ] }
     if (parsed && typeof parsed === 'object' && Array.isArray(parsed.s)) {
-      return parsed.s.map((item: { c: (string | null)[]; b?: string | null }) => {
+      // v3 코드의 `x`(특수 회로 피로도 소진 공명자)는 선택 필드라 이전 버전 앱에서도 무시하고 읽힌다
+      return parsed.s.map((item: { c: (string | null)[]; b?: string | null; x?: (string | null)[] }) => {
         const chars: (Character | null)[] = Array.isArray(item.c)
           ? item.c.map(id => getCharacterById(id))
           : [null, null, null]
         while (chars.length < 3) chars.push(null)
         if (chars.length > 3) chars.length = 3
+        const consumed = toSlots(item.x)
         return {
           characters: chars,
-          circuitBuffId: typeof item.b === 'string' ? item.b : null
+          circuitBuffId: typeof item.b === 'string' ? item.b : null,
+          ...(consumed.some(Boolean) ? { consumedCharacters: consumed } : {})
         }
       })
     }

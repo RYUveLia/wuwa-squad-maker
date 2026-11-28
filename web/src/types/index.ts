@@ -14,4 +14,6 @@ export interface SquadRow {
   id: string
   characters: (Character | null)[]
   circuitBuffId: string | null
+  /** 특수 회로 사용 시 피로도가 소진되는 공명자 3칸 (특수 회로가 아니면 없음) */
+  consumedCharacters?: (Character | null)[]
 }

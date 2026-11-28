@@ -44,6 +44,7 @@ export function useSquadState() {
 function useModalState() {
   const [mobileSquadIdx, setMobileSquadIdx] = useState<number | null>(null)
   const [circuitModalSquadIdx, setCircuitModalSquadIdx] = useState<number | null>(null)
+  const [consumeModalSquadIdx, setConsumeModalSquadIdx] = useState<number | null>(null)
   const [ownedModalOpen, setOwnedModalOpen] = useState(false)
   const [importModalOpen, setImportModalOpen] = useState(false)
   const [imageExportModalOpen, setImageExportModalOpen] = useState(false)
@@ -55,6 +56,9 @@ function useModalState() {
     /** 회로 선택 모달이 열린 파티 (null이면 닫힘) */
     circuitModalSquadIdx,
     setCircuitModalSquadIdx,
+    /** 특수 회로 피로도 소진 공명자 선택 시트가 열린 파티 (null이면 닫힘) */
+    consumeModalSquadIdx,
+    setConsumeModalSquadIdx,
     ownedModalOpen,
     setOwnedModalOpen,
     importModalOpen,

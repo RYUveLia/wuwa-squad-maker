@@ -41,6 +41,7 @@ description: 명조 새 버전(유출) 데이터 추가, 유출 버전의 라이
    - 신규 공명자 `releaseVersion`: 후반 출시면 `4.02`, 출시 버전을 모르면 `9.9`
    - **순수 힐러 후보**: 역할 태그 '생존 치료' + '피해 부스트'를 모두 가진 공명자를 후보로 알려 준다 (3.8 기준 순수 힐러 7명과 정확히 일치했지만 게임이 명시한 규칙은 아님). 영구 2회 출전이 맞으면 `DOUBLE_DEPLOYMENT_CHARACTERS`에 추가
    - 초상화가 임시 이미지로 들어갔으면 아래 "초상화가 아직 없을 때"
+   - **특수 회로 (4.0 이후 버전)**: 스크립트가 넣지 않는다. `circuitBuffs.ts`의 `SPECIAL_CIRCUIT_BUFFS_BY_VERSION`에 새 버전 키로 1개 등록 (빠뜨리면 `npm test` 실패). 데이터를 모르면 직전 버전 값을 복사해 임시로 둔다. 규칙은 [`docs/version-and-leak-guide.md`](../../../docs/version-and-leak-guide.md) 2.4
 3. **nanoka에 그 버전 데이터가 없을 때** — 스크립트가 "데이터 버전이 보드 버전과 다릅니다"로 멈춘다 (받을 수 있는 버전은 첫 줄에 표시)
    - 사용자에게 시즌 버프 대상, 회로 4종(이름·설명 한/영·아이콘), 신규 공명자 정보를 받아 위 표의 파일을 직접 고친다
    - 회로 `id`는 아이콘 파일명 `T_Iconproperty..._UI`, 아이콘은 `https://static.nanoka.cc/assets/ww/UIResources/Common/Image/IconAttribute/<아이콘명>.webp`

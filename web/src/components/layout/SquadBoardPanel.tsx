@@ -8,7 +8,7 @@ const MOBILE_BREAKPOINT_PX = 1024
 /** 오른쪽 파티 편성 패널: 툴바(초기화·이미지·내보내기·불러오기) + 파티 목록 + 파티 추가 */
 export function SquadBoardPanel({ state, className }: { state: SquadState; className: string }) {
   const { boards, editor, transfer, ui } = state
-  const { squads, squadIds, circuitBuffs, currentVersion } = boards
+  const { squads, squadIds, circuitBuffs, consumedSlots, currentVersion } = boards
 
   return (
     <main className={className}>
@@ -39,6 +39,7 @@ export function SquadBoardPanel({ state, className }: { state: SquadState; class
               squadIdx={squadIdx}
               squad={squad}
               circuitBuffId={circuitBuffs[squadIdx]}
+              consumedSlots={consumedSlots[squadIdx]}
               version={currentVersion}
               handleRemoveCharacter={editor.requestRemoveCharacter}
               handleDeleteSquad={editor.requestDeleteSquad}
@@ -46,6 +47,8 @@ export function SquadBoardPanel({ state, className }: { state: SquadState; class
                 if (window.innerWidth < MOBILE_BREAKPOINT_PX) ui.setMobileSquadIdx(sIdx)
               }}
               onCircuitBuffClick={(idx) => ui.setCircuitModalSquadIdx(idx)}
+              onConsumedEmptyClick={(idx) => ui.setConsumeModalSquadIdx(idx)}
+              onRemoveConsumed={editor.requestRemoveConsumed}
             />
           ))}
         </SortableContext>
