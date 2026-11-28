@@ -2,7 +2,7 @@
 // - 파티 목록, 공명자 도감(출시 버전 기준), 2회 출전 시즌 버프, 회로 버프가 모두 선택된 버전을 따른다.
 
 /** 지원하는 게임 버전 (오래된 순). 회로 버프(CIRCUIT_BUFFS_BY_VERSION)와 시즌 버프 맵도 같은 키를 사용한다 */
-export const GAME_VERSIONS: string[] = ['3.5', '3.6', '3.7', '3.8']
+export const GAME_VERSIONS: string[] = ['3.5', '3.6', '3.7', '3.8', '4.0']
 
 /**
  * 현재 라이브 버전. **라이브 전환은 이 값만 바꾸면 된다.**
@@ -40,7 +40,8 @@ export const SEASON_BUFF_CHARACTER_BY_VERSION: Record<string, string | null> = {
   '3.5': 'chisa',
   '3.6': 'denia',
   '3.7': 'lynae',
-  '3.8': 'lucilla'
+  '3.8': 'lucilla',
+  '4.0': 'rebecca'
 }
 
 /** '3.5' → 35 처럼 버전을 정수로 변환 (부동소수 비교 오차 방지) */
