@@ -18,7 +18,7 @@ export function AppModals({ state }: { state: SquadState }) {
   const mobileSquadIdx = ui.mobileSquadIdx
   const consumeSquadIdx = ui.consumeModalSquadIdx
 
-  /** 피로도 초기화 공명자 선택 시트: 첫 빈 칸에 지정, 3칸이 다 차면 시트 닫기 */
+  /** 피로도 소진 공명자 선택 시트: 첫 빈 칸에 지정, 3칸이 다 차면 시트 닫기 */
   const handleConsumeSelect = (char: Character) => {
     if (consumeSquadIdx === null) return
     const filled = consumedSlots[consumeSquadIdx]?.filter(Boolean).length ?? 0
@@ -97,7 +97,7 @@ export function AppModals({ state }: { state: SquadState }) {
         />
       )}
 
-      {/* 특수 회로 피로도 초기화 공명자 선택 시트 (한정 5성 중 미편성·미초기화 공명자만) */}
+      {/* 특수 회로 피로도 소진 공명자 선택 시트 (한정 5성 중 미편성·미소진 공명자만) */}
       {consumeSquadIdx !== null && (
         <ResonatorSelectModal
           onSelect={handleConsumeSelect}
@@ -116,9 +116,9 @@ export function AppModals({ state }: { state: SquadState }) {
           version={currentVersion}
           hideMaxedOut={pool.hideMaxedOut}
           setHideMaxedOut={pool.setHideMaxedOut}
-          headerLabel={`${consumeSquadIdx + 1}번 파티 · 피로도 초기화`}
+          headerLabel={`${consumeSquadIdx + 1}번 파티 · 피로도 소진`}
           doneLabel="선택 완료"
-          emptyMessage="피로도를 초기화할 수 있는 한정 5성 공명자가 없습니다. (파티에 편성되지 않은 한정 5성만 고를 수 있습니다)"
+          emptyMessage="피로도를 소진시킬 수 있는 한정 5성 공명자가 없습니다. (파티에 편성되지 않은 한정 5성만 고를 수 있습니다)"
         />
       )}
 

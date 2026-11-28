@@ -2,7 +2,7 @@
 export const DOUBLE_DEPLOYMENT_CHARACTERS = ['baizhi', 'buling', 'verina', 'shorekeeper', 'mornye', 'suisui', 'lily', 'lucielle']
 
 // 상시(비한정) 5성 공명자 (벨리나, 앙코, 카카루, 능양, 감심). 방랑자는 ROVER_IDS로 따로 제외한다.
-// 특수 회로의 피로도 초기화 공명자는 이 목록과 방랑자를 뺀 한정 5성만 고를 수 있다.
+// 특수 회로의 피로도 소진 공명자는 이 목록과 방랑자를 뺀 한정 5성만 고를 수 있다.
 export const STANDARD_FIVE_STAR_IDS = ['verina', 'encore', 'calcharo', 'lingyang', 'jianxin']
 
 // 방랑자 ID 그룹

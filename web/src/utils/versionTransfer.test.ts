@@ -115,19 +115,19 @@ describe('sanitizeSquadsForVersion: 특수 회로', () => {
   })
   const consumedIds = (r: { consumedCharacters?: ({ id: string } | null)[] }) => (r.consumedCharacters ?? []).map(c => c?.id ?? null)
 
-  it('같은 버전이면 피로도 초기화 공명자 유지', () => {
+  it('같은 버전이면 피로도 소진 공명자 유지', () => {
     const result = sanitizeSquadsForVersion([withConsumed(['jinhsi'], ['jiyan', 'camellya', null])], '4.0', { resetCircuits: false })
     expect(consumedIds(result.rows[0])).toEqual(['jiyan', 'camellya', null])
     expect(result.removedOverLimit).toBe(0)
   })
 
-  it('회로 초기화 시 피로도 초기화 공명자도 사라지고 제외 수로 세지 않는다', () => {
+  it('회로 초기화 시 피로도 소진 공명자도 사라지고 제외 수로 세지 않는다', () => {
     const result = sanitizeSquadsForVersion([withConsumed(['jinhsi'], ['jiyan'])], '4.0', { resetCircuits: true })
     expect(result.rows[0].consumedCharacters).toBeUndefined()
     expect(result.removedOverLimit).toBe(0)
   })
 
-  it('편성된 공명자·중복·상시 5성 초기화는 제외', () => {
+  it('편성된 공명자·중복·상시 5성 소진은 제외', () => {
     const result = sanitizeSquadsForVersion(
       [withConsumed(['jinhsi'], ['jinhsi', 'verina', 'jiyan']), withConsumed(['changli'], ['jiyan', 'camellya', null])],
       '4.0',
@@ -161,7 +161,7 @@ describe('특수 회로: 4.0 이전 버전(3.5~3.8) ↔ 4.0 이동', () => {
   })
 
   for (const v of ['3.5', '3.6', '3.7', '3.8']) {
-    it(`4.0 → ${v}: 회로를 유지하려 해도 특수 회로·피로도 초기화 공명자는 빠진다`, () => {
+    it(`4.0 → ${v}: 회로를 유지하려 해도 특수 회로·피로도 소진 공명자는 빠진다`, () => {
       for (const resetCircuits of [true, false]) {
         const result = sanitizeSquadsForVersion([special()], v, { resetCircuits })
         expect(result.rows[0].circuitBuffId).toBeNull()

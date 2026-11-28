@@ -7,7 +7,7 @@ export interface CircuitBuff {
   description: string
   descriptionEn: string
   iconUrl: string
-  /** 특수 회로 (사용 시 공명자 3명의 피로도를 초기화) */
+  /** 특수 회로 (사용 시 공명자 3명의 피로도를 소진) */
   special?: boolean
 }
 
@@ -211,7 +211,7 @@ export const SPECIAL_CIRCUIT_BUFFS_BY_VERSION: Record<string, CircuitBuff[]> = {
       id: 'special-enhance',
       name: '특수 강화',
       nameEn: 'Special Enhancement',
-      description: '전투 능력을 크게 향상시키는 특수 회로. 사용 시 한정 5성 공명자 3명을 추가로 골라야 하며, 고른 공명자의 피로도는 모두 초기화(0)된다. (상세 효과 미공개 · 임시 데이터)',
+      description: '전투 능력을 크게 향상시키는 특수 회로. 사용 시 한정 5성 공명자 3명을 추가로 골라야 하며, 고른 공명자의 피로도는 모두 소진(0)된다. (상세 효과 미공개 · 임시 데이터)',
       descriptionEn: 'A special circuit that greatly boosts combat power. Requires 3 additional limited 5-star Resonators, whose fatigue is fully consumed. (Details TBA · placeholder data)',
       iconUrl: '/circuits/T_Iconpropertyredattack_UI.webp',
       special: true

@@ -140,9 +140,9 @@ export function sanitizeSquadsForVersion(
     return { ...rest, characters, circuitBuffId }
   })
 
-  // 특수 회로: 앞쪽 파티부터 MAX_SPECIAL_CIRCUIT_SQUADS개까지만 유지, 피로도 초기화 공명자는 규칙에 맞는 것만 유지
-  // (대상 버전 출시 한정 5성 + 어느 파티에도 편성되지 않음 + 다른 파티에서 초기화하지 않음)
-  // 회로가 초기화·삭제된 파티의 피로도 초기화 공명자는 회로와 함께 사라지므로 따로 세지 않는다
+  // 특수 회로: 앞쪽 파티부터 MAX_SPECIAL_CIRCUIT_SQUADS개까지만 유지, 피로도 소진 공명자는 규칙에 맞는 것만 유지
+  // (대상 버전 출시 한정 5성 + 어느 파티에도 편성되지 않음 + 다른 파티에서 소진시키지 않음)
+  // 회로가 초기화·삭제된 파티의 피로도 소진 공명자는 회로와 함께 사라지므로 따로 세지 않는다
   const deployedIds = new Set(sanitized.flatMap(r => r.characters.filter((c): c is Character => !!c).map(c => c.id)))
   const consumedIds = new Set<string>()
   let specialCount = 0

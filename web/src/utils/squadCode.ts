@@ -10,7 +10,7 @@ export interface SquadExportInput {
 export interface DecodedSquadResult {
   characters: (Character | null)[]
   circuitBuffId: string | null
-  /** 특수 회로 피로도 초기화 공명자 (v3 코드의 `x`, 없으면 생략) */
+  /** 특수 회로 피로도 소진 공명자 (v3 코드의 `x`, 없으면 생략) */
   consumedCharacters?: (Character | null)[]
 }
 
@@ -100,7 +100,7 @@ export function decodeSquads(code: string): DecodedSquadResult[] | null {
 
     // v3 형식: { v: 3, ver: '3.7', s: [...] } / v2 형식: { v: 2, s: [ { c: [...], b: '...' } ] }
     if (parsed && typeof parsed === 'object' && Array.isArray(parsed.s)) {
-      // v3 코드의 `x`(특수 회로 피로도 초기화 공명자)는 선택 필드라 이전 버전 앱에서도 무시하고 읽힌다
+      // v3 코드의 `x`(특수 회로 피로도 소진 공명자)는 선택 필드라 이전 버전 앱에서도 무시하고 읽힌다
       return parsed.s.map((item: { c: (string | null)[]; b?: string | null; x?: (string | null)[] }) => {
         const chars: (Character | null)[] = Array.isArray(item.c)
           ? item.c.map(id => getCharacterById(id))

@@ -56,7 +56,7 @@ function useModalState() {
     /** 회로 선택 모달이 열린 파티 (null이면 닫힘) */
     circuitModalSquadIdx,
     setCircuitModalSquadIdx,
-    /** 특수 회로 피로도 초기화 공명자 선택 시트가 열린 파티 (null이면 닫힘) */
+    /** 특수 회로 피로도 소진 공명자 선택 시트가 열린 파티 (null이면 닫힘) */
     consumeModalSquadIdx,
     setConsumeModalSquadIdx,
     ownedModalOpen,

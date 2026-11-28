@@ -10,7 +10,7 @@ interface DraggableCharacterCardProps {
   maxAllowed: number
   isDraggable?: boolean
   isSeasonBuff?: boolean
-  /** 특수 회로로 피로도를 초기화한 파티 인덱스 (없으면 null) */
+  /** 특수 회로로 피로도를 소진시킨 파티 인덱스 (없으면 null) */
   consumedSquadIdx?: number | null
 }
 

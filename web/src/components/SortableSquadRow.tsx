@@ -10,7 +10,7 @@ interface SortableSquadRowProps {
   squadIdx: number
   squad: (Character | null)[]
   circuitBuffId?: string | null
-  /** 특수 회로 피로도 초기화 공명자 3칸 */
+  /** 특수 회로 피로도 소진 공명자 3칸 */
   consumedSlots?: (Character | null)[]
   version: string
   handleRemoveCharacter: (squadIdx: number, slotIdx: number) => void
@@ -72,7 +72,7 @@ export function SortableSquadRow({
         </span>
       </div>
 
-      {/* Center: Slots Row + Circuit Buff (+ 특수 회로 피로도 초기화 공명자) */}
+      {/* Center: Slots Row + Circuit Buff (+ 특수 회로 피로도 소진 공명자) */}
       <div className={SQUAD_LIST_STYLES.centerColumn}>
       <div className={SQUAD_LIST_STYLES.slotsArea}>
         {squad.map((char, slotIdx) => (
@@ -138,7 +138,7 @@ export function SortableSquadRow({
       {isSpecial && (
         <div className={SQUAD_LIST_STYLES.consumedStrip}>
           <span className={SQUAD_LIST_STYLES.consumedLabel}>
-            피로도 초기화 <span className="text-zinc-500 font-bold">({consumedCount}/3 · 한정 5성)</span>
+            피로도 소진 <span className="text-zinc-500 font-bold">({consumedCount}/3 · 한정 5성)</span>
           </span>
           <div className="flex gap-1 sm:gap-1.5">
             {consumedSlots.map((char, slotIdx) => (
