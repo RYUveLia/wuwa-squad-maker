@@ -39,7 +39,7 @@ export function DroppableConsumedSlot({ squadIdx, slotIdx, char, onEmptyClick, o
 }
 
 const SLOT_CLASS = (isOver: boolean, filled: boolean) =>
-  `w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-md sm:rounded-lg overflow-hidden relative flex items-center justify-center cursor-pointer group transition-all border ${
+  `squad-consumed-slot rounded-md sm:rounded-lg overflow-hidden relative flex items-center justify-center cursor-pointer group transition-all border ${
     isOver
       ? 'border-rose-400 bg-rose-400/10'
       : filled

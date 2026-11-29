@@ -7,6 +7,7 @@ import { getCharacterById } from './character'
 import { createSquadRowId } from './squadRow'
 import { isSpecialCircuitKey } from './specialCircuit'
 import { isBoardEmpty } from './versionTransfer'
+import { parseViewSettings, type ViewSettings } from './viewSettings'
 
 export const STORAGE_KEYS = {
   /** 버전 → 파티 목록 */
@@ -22,7 +23,9 @@ export const STORAGE_KEYS = {
   /** 레거시: 더 이전 포맷 (파티별 회로 ID 배열) */
   legacyCircuitBuffs: 'wuwa-squad-circuit-buffs',
   ownedResonators: 'owned-resonators',
-  hideMaxedOut: 'hide-maxed-out'
+  hideMaxedOut: 'hide-maxed-out',
+  /** 보기 설정 (파티 열 수, 크기 배율) */
+  viewSettings: 'view-settings'
 } as const
 
 function getItem(key: string): string | null {
@@ -170,4 +173,13 @@ export function loadHideMaxedOut(): boolean {
 
 export function saveHideMaxedOut(value: boolean): void {
   setItem(STORAGE_KEYS.hideMaxedOut, String(value))
+}
+
+/** 보기 설정 (없거나 잘못된 값이면 기본값) */
+export function loadViewSettings(): ViewSettings {
+  return parseViewSettings(readJson(STORAGE_KEYS.viewSettings))
+}
+
+export function saveViewSettings(settings: ViewSettings): void {
+  setItem(STORAGE_KEYS.viewSettings, JSON.stringify(settings))
 }

@@ -6,9 +6,12 @@ import {
   loadPendingMigration,
   loadSelectedVersion,
   loadSquadsByVersion,
+  loadViewSettings,
   markVersionMigrated,
-  saveSquadsByVersion
+  saveSquadsByVersion,
+  saveViewSettings
 } from './squadStorage'
+import { DEFAULT_VIEW_SETTINGS } from './viewSettings'
 import { char, row, summarize } from '../test/fixtures'
 import { LIVE_VERSION } from '../constants/versions'
 
@@ -140,5 +143,15 @@ describe('특수 회로 피로도 소진 공명자 저장', () => {
       JSON.stringify({ '4.0': [{ id: 'a', characters: ['jinhsi'], circuitBuffId: '4.0:T_Iconpropertyredcrit_UI', consumedCharacters: ['jiyan'] }] })
     )
     expect(loadSquadsByVersion()['4.0'][0]).not.toHaveProperty('consumedCharacters')
+  })
+})
+
+describe('보기 설정 저장', () => {
+  it('저장 후 다시 읽으면 같은 값, 저장값이 없거나 깨졌으면 기본값', () => {
+    expect(loadViewSettings()).toEqual(DEFAULT_VIEW_SETTINGS)
+    saveViewSettings({ columns: '2', scale: 'compact' })
+    expect(loadViewSettings()).toEqual({ columns: '2', scale: 'compact' })
+    localStorage.setItem(STORAGE_KEYS.viewSettings, '{broken')
+    expect(loadViewSettings()).toEqual(DEFAULT_VIEW_SETTINGS)
   })
 })

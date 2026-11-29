@@ -4,6 +4,7 @@ import { getSeasonBuffInfo } from '../../utils/character'
 import type { SquadState } from '../../hooks/useSquadState'
 import { DraggableCharacterCard } from '../DraggableCharacterCard'
 import { DroppableCharacterPool } from '../DroppableCharacterPool'
+import { poolGridClass } from '../../utils/viewSettings'
 
 /** 왼쪽 공명자 도감 패널 (데스크톱 전용, 모바일은 ResonatorSelectModal 사용) */
 export function ResonatorPoolPanel({ state, className }: { state: SquadState; className: string }) {
@@ -53,7 +54,7 @@ export function ResonatorPoolPanel({ state, className }: { state: SquadState; cl
         </div>
       </div>
 
-      <DroppableCharacterPool>
+      <DroppableCharacterPool gridClass={poolGridClass(state.view.scale)}>
         {pool.filteredCharacters.map((char) => (
           <DraggableCharacterCard
             key={char.id}

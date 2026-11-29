@@ -44,15 +44,19 @@
 | ├ `versionTransfer.ts` | 버전 규칙 정리(`sanitizeSquadsForVersion`), 세트 단위 버전 추정 |
 | ├ `squadCode.ts` | 편성 코드 v1~v3 인코딩·디코딩 |
 | ├ `dragData.ts` | 드래그 데이터 해석, 드롭/행 ID 상수 |
-| └ `squadStorage.ts` | localStorage 영속화 (키, 버전별 보드, 레거시 이관, 설정) |
-| `web/src/hooks/` | 상태 훅. `useSquadState`가 아래 훅을 만들어 `{ boards, editor, dnd, pool, transfer, toast, confirm, ui }`로 묶어 반환 (이름을 바꿔 재노출하지 않음) |
+| ├ `specialCircuit.ts` | 4.0 특수 회로 규칙 (최대 2파티, 한정 5성 피로도 소진) |
+| ├ `viewSettings.ts` | 보기 설정 (파티 열 수 1열/2열/자동, 크기 배율) → 레이아웃·그리드 클래스 |
+| └ `squadStorage.ts` | localStorage 영속화 (키, 버전별 보드, 레거시 이관, 설정·보기 설정) |
+| `web/src/hooks/` | 상태 훅. `useSquadState`가 아래 훅을 만들어 `{ boards, editor, dnd, pool, transfer, toast, confirm, view, ui }`로 묶어 반환 (이름을 바꿔 재노출하지 않음) |
 | ├ `useVersionBoards` | 현재 버전·버전별 보드·저장 |
 | ├ `useSquadEditor` / `useSquadDnd` | 편성 편집(확인·토스트 포함) / 드래그 앤 드롭 |
 | ├ `useSquadTransfer` | 레거시 이관, 편성 코드 내보내기·불러오기, 다른 버전 보드 불러오기 |
+| ├ `useViewSettings` | 보기 설정 (파티 열 수·크기 배율, localStorage `view-settings`) |
 | └ `useResonatorPool`, `useToast`, `useConfirm` | 도감 필터 / 토스트 / 확인 모달 |
 | `web/src/components/layout/` | 화면 골격: `AppHeader`, `ResonatorPoolPanel`, `SquadBoardPanel`, `AppModals`, `DragPreview` |
 | `web/src/components/` | 개별 UI 컴포넌트·모달 |
 
+- **파티 칸 크기**: `web/src/index.css`의 `.squad-board` CSS 변수로 계산 (칸 = min(화면 폭별 기본 × 배율, 행 폭에 맞는 최대), 여백·간격은 칸 비율). 칸 크기를 Tailwind 고정 클래스(w-14 등)로 다시 넣지 않는다
 - 규칙·변환 로직은 `utils`에 순수 함수로 두고 테스트를 함께 작성한다. 훅은 상태 연결과 사용자 안내(토스트·확인)만 담당한다.
 - 테스트: `cd web && npm test` (vitest). 픽스처: `web/src/test/fixtures.ts`의 `char()`, `row()`, `summarize()`
 - 변경 후 확인: `cd web && npm test && npm run lint && npm run build`
