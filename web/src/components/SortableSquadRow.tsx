@@ -57,6 +57,7 @@ export function SortableSquadRow({
       className={SQUAD_LIST_STYLES.row}
       data-capture-exclude={squad.every(char => char === null) ? 'true' : 'false'}
     >
+      <div className={SQUAD_LIST_STYLES.rowInner}>
       {/* Left: Drag Handle + Number */}
       <div className={SQUAD_LIST_STYLES.numberBadgeArea}>
         <span
@@ -92,7 +93,7 @@ export function SortableSquadRow({
           <button
             type="button"
             onClick={() => onCircuitBuffClick && onCircuitBuffClick(squadIdx)}
-            className={`w-14 h-14 sm:w-20 sm:h-20 lg:w-[88px] lg:h-[88px] rounded-lg sm:rounded-2xl flex flex-col items-center justify-center p-1 sm:p-1.5 transition-all duration-200 cursor-pointer group relative bg-[#0e0e13] ${
+            className={`squad-circuit rounded-lg sm:rounded-2xl flex flex-col items-center justify-center p-1 sm:p-1.5 transition-all duration-200 cursor-pointer group relative bg-[#0e0e13] ${
               isSpecial
                 ? 'border border-solid border-rose-500/70 hover:border-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.15)]'
                 : selectedBuff
@@ -166,16 +167,18 @@ export function SortableSquadRow({
           제거
         </button>
       </div>
+      </div>
     </div>
   )
 }
 
 const SQUAD_LIST_STYLES = {
-  row: 'bg-transparent lg:bg-[#14141a]/70 border-b border-zinc-900 lg:border lg:border-[#262630] rounded-none lg:rounded-2xl p-1 sm:p-3.5 lg:p-5 shadow-none lg:shadow-md flex flex-row items-center justify-between gap-1 sm:gap-3 lg:gap-5 animate-scale-up select-none',
-  numberBadgeArea: 'flex items-center gap-1 sm:gap-2 lg:gap-4 select-none flex-shrink-0',
-  numberText: 'text-lg sm:text-2xl lg:text-4xl font-black font-mono text-zinc-500 tracking-wider',
+  row: 'squad-row bg-transparent lg:bg-[#14141a]/70 border-b border-zinc-900 lg:border lg:border-[#262630] rounded-none lg:rounded-2xl shadow-none lg:shadow-md animate-scale-up select-none',
+  rowInner: 'squad-row-inner flex flex-row items-center justify-between w-full',
+  numberBadgeArea: 'squad-row-numarea flex items-center select-none flex-shrink-0',
+  numberText: 'squad-row-number font-black font-mono text-zinc-500 tracking-wider',
   centerColumn: 'flex flex-col items-center gap-1.5 sm:gap-2 flex-1 min-w-0',
-  slotsArea: 'flex flex-row gap-1 sm:gap-3 lg:gap-4 w-full justify-center max-w-xl',
+  slotsArea: 'squad-row-slots flex flex-row w-full justify-center',
   consumedStrip: 'flex items-center justify-center gap-2 sm:gap-3 px-2 py-1 rounded-lg sm:rounded-xl bg-rose-950/15 border border-rose-900/40',
   consumedLabel: 'text-[9px] sm:text-[11px] font-extrabold text-rose-300 whitespace-nowrap select-none',
   actionArea: 'flex items-center justify-end select-none flex-shrink-0 min-w-[36px] sm:min-w-[48px]',

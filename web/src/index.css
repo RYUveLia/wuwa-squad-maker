@@ -36,3 +36,48 @@ body {
   --color-primary: #fbbd23;
   --color-primary-hover: #ecab1b;
 }
+
+/* ───────── 파티 보드 크기 (보기 설정) ─────────
+   - 칸 크기 --slot = min(화면 폭별 기본 크기 × 배율, 그 파티 행 폭에 다 들어가는 최대 크기)
+     · 배율 --scale: .squad-board[data-scale] (보통 1 / 작게 0.75 / 아주 작게 0.6)
+     · 파티 행(.squad-row)이 컨테이너라 2열·좁은 화면에서는 행 폭(cqw)에 맞춰 알아서 줄어든다
+   - 행 여백·간격·번호 글씨는 모두 --slot에 대한 비율(*-r)이라 칸과 함께 커지고 작아진다
+     (비율은 기존 고정값과 같게 맞춤: 예) 데스크톱 여백 20px ≈ 110px × 0.18) */
+.squad-board {
+  --scale: 1;
+  --slot-base: 56px;
+  --pad-r: 0.07;   /* 행 안쪽 여백 */
+  --gap-r: 0.07;   /* 번호 | 칸 영역 | 제거 버튼 사이 */
+  --sgap-r: 0.07;  /* 칸 사이 */
+  --num-r: 0.32;   /* 번호 글씨 */
+  --row-gap: 12px; /* 파티 행 사이 */
+}
+@media (min-width: 640px) {
+  .squad-board { --slot-base: 80px; --pad-r: 0.18; --gap-r: 0.15; --sgap-r: 0.15; --num-r: 0.3; --row-gap: 16px; }
+}
+@media (min-width: 1024px) {
+  .squad-board { --slot-base: 100px; --gap-r: 0.2; --num-r: 0.36; }
+}
+@media (min-width: 1280px) {
+  .squad-board { --slot-base: 110px; }
+}
+.squad-board[data-scale='compact'] { --scale: 0.75; }
+.squad-board[data-scale='tiny'] { --scale: 0.6; }
+
+.squad-board-list { gap: calc(var(--row-gap) * var(--scale)); }
+.squad-row { container-type: inline-size; }
+.squad-row-inner {
+  /* 행 폭 = 여백 2 + 간격 2 + 번호(≈1.4글자폭) + 3칸 + 칸 간격 3 + 회로 0.8칸 + 고정(손잡이·제거 버튼·회로 구분선 ≈ 84px) */
+  --slot: min(
+    calc(var(--slot-base) * var(--scale)),
+    calc((100cqw - 84px) / (3.8 + 2 * var(--pad-r) + 2 * var(--gap-r) + 3 * var(--sgap-r) + 1.4 * var(--num-r)))
+  );
+  padding: calc(var(--slot) * var(--pad-r));
+  column-gap: calc(var(--slot) * var(--gap-r));
+}
+.squad-row-numarea { column-gap: calc(var(--slot) * 0.1); }
+.squad-row-number { font-size: max(11px, calc(var(--slot) * var(--num-r))); line-height: 1.1; }
+.squad-row-slots { gap: calc(var(--slot) * var(--sgap-r)); }
+.squad-slot { width: var(--slot); height: var(--slot); flex-shrink: 0; }
+.squad-circuit { width: calc(var(--slot) * 0.8); height: calc(var(--slot) * 0.8); flex-shrink: 0; }
+.squad-consumed-slot { width: max(26px, calc(var(--slot) * 0.42)); height: max(26px, calc(var(--slot) * 0.42)); }

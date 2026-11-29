@@ -6,12 +6,14 @@ import { useSquadEditor } from './useSquadEditor'
 import { useSquadTransfer } from './useSquadTransfer'
 import { useToast } from './useToast'
 import { useVersionBoards } from './useVersionBoards'
+import { useViewSettings } from './useViewSettings'
 
 /**
  * 앱 전체 상태 조합 훅.
  * 역할별 훅을 만들어 묶어서 돌려준다 (이름을 바꿔 다시 내보내지 않는다).
  * - boards: 버전별 보드 / editor: 편성 편집 / dnd: 드래그 앤 드롭
  * - transfer: 이관·불러오기·내보내기 / pool: 도감 필터 / toast, confirm / ui: 모달·시트 열림 상태
+ * - view: 보기 설정 (파티 열 수, 크기 배율)
  */
 export function useSquadState() {
   const toast = useToast()
@@ -21,6 +23,7 @@ export function useSquadState() {
   const dnd = useSquadDnd(editor)
   const pool = useResonatorPool({ currentVersion: boards.currentVersion, isMaxed: editor.isMaxed, showToast: toast.showToast })
   const ui = useModalState()
+  const view = useViewSettings()
   const transfer = useSquadTransfer({
     boards,
     showToast: toast.showToast,
@@ -37,7 +40,7 @@ export function useSquadState() {
     ui.setImageExportModalOpen(true)
   }
 
-  return { boards, editor, dnd, pool, transfer, toast, confirm, ui: { ...ui, openImageExport } }
+  return { boards, editor, dnd, pool, transfer, toast, confirm, view, ui: { ...ui, openImageExport } }
 }
 
 /** 모달 / 시트 열림 상태 */
