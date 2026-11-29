@@ -1,7 +1,8 @@
 // 특수 회로 규칙 (React 무관 순수 함수)
 // - 특수 회로는 보드 전체에서 MAX_SPECIAL_CIRCUIT_SQUADS개 파티까지, 파티당 하나(회로 칸을 차지하므로 일반 회로와 중첩 불가)
 // - 특수 회로를 쓰는 파티는 피로도 소진 공명자 3명을 고른다. 피로도 소진 공명자는 피로도가 0이 되어 어느 파티에도 출전할 수 없다
-// - 피로도 소진 공명자는 한정 5성만 가능 (상시 5성·방랑자·4성 불가), 파티에 편성된 공명자나 이미 피로도를 소진시킨 공명자는 고를 수 없다
+// - 피로도 소진 공명자는 피로도가 가득 찬 한정 5성만 가능 (상시 5성·방랑자·4성 불가)
+//   파티에 한 번이라도 편성된 공명자(2회 출전 공명자 포함)는 피로도가 가득 차지 않아 고를 수 없고, 이미 피로도를 소진시킨 공명자도 불가
 
 import type { Character, SquadRow } from '../types'
 import { ROVER_IDS, STANDARD_FIVE_STAR_IDS } from '../constants'
@@ -53,7 +54,7 @@ export type ConsumeError = 'not-special' | 'not-limited' | 'deployed' | 'consume
 export const CONSUME_ERROR_MESSAGE: Record<ConsumeError, string> = {
   'not-special': '특수 회로를 고른 파티만 피로도를 소진시킬 공명자를 지정할 수 있습니다.',
   'not-limited': '피로도 소진 공명자는 한정 5성만 지정할 수 있습니다.',
-  'deployed': '파티에 편성된 공명자는 피로도를 소진시킬 수 없습니다. 먼저 편성을 해제해 주세요.',
+  'deployed': '피로도가 가득 차지 않은 공명자는 선택할 수 없습니다. 파티에 편성된 공명자(2회 출전 공명자는 1회 편성 포함)는 먼저 편성을 해제해 주세요.',
   'consumed-elsewhere': '이미 다른 파티에서 피로도를 소진시킨 공명자입니다.'
 }
 

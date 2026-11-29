@@ -3,6 +3,7 @@ import { COMMON_STYLES } from '../styles/theme'
 import type { Character } from '../types'
 import { resolveCircuitBuff } from '../constants/circuitBuffs'
 import { LEAK_VERSIONS } from '../constants/versions'
+import { FlameMark } from './FlameMark'
 
 interface ImageExportModalProps {
   isOpen: boolean
@@ -324,7 +325,10 @@ export function ImageExportModal({
                             {consumed.length > 0 ? (
                               consumed.map(c => (
                                 <span key={c.id} className={MODAL_STYLES.consumedItem}>
-                                  <img src={c.img} alt={c.name} className={MODAL_STYLES.consumedImg} draggable="false" />
+                                  <span className="relative flex-shrink-0">
+                                    <img src={c.img} alt={c.name} className={MODAL_STYLES.consumedImg} draggable="false" />
+                                    <FlameMark className="absolute -left-0.5 -bottom-0.5 w-3 h-3" />
+                                  </span>
                                   {c.name}
                                 </span>
                               ))
@@ -403,7 +407,7 @@ const MODAL_STYLES = {
   consumedStrip: 'basis-full flex items-center gap-2 px-2 py-1 rounded-lg bg-rose-950/15 border border-rose-900/40',
   consumedLabel: 'text-[10px] font-extrabold text-rose-300 whitespace-nowrap',
   consumedItem: 'flex items-center gap-1 text-[10px] font-bold text-zinc-300 whitespace-nowrap',
-  consumedImg: 'w-6 h-6 rounded-md object-cover grayscale-[60%] opacity-80 border border-rose-900/60',
+  consumedImg: 'block w-6 h-6 rounded-md object-cover grayscale opacity-75 border border-rose-900/60',
   circuitNameText: 'mt-1 text-[10px] sm:text-[11px] font-bold text-zinc-200 truncate w-full text-center whitespace-nowrap leading-tight',
   charImage: 'w-full h-full object-cover',
   emptySlot: 'flex flex-col items-center justify-center text-zinc-600',

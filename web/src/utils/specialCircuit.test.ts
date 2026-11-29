@@ -92,6 +92,12 @@ describe('피로도 소진 공명자 지정 규칙', () => {
     expect(getConsumeError(rows, char('changli'), 1)).toBe('deployed')
   })
 
+  it('2회 출전 공명자(순수 힐러)도 1회라도 편성하면 피로도가 가득 차지 않아 불가', () => {
+    const healerRows = [specialRow([]), row(['lucielle'], NORMAL)]
+    expect(getConsumeError(healerRows, char('lucielle'), 0)).toBe('deployed')
+    expect(getConsumeError([specialRow([]), row([], NORMAL)], char('lucielle'), 0)).toBeNull()
+  })
+
   it('다른 파티에서 피로도를 소진시킨 공명자는 불가, 같은 파티 안에서는 칸 이동', () => {
     expect(getConsumeError(rows, char('jiyan'), 1)).toBe('consumed-elsewhere')
     expect(getConsumeError(rows, char('jiyan'), 0)).toBeNull()
