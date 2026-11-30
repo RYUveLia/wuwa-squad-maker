@@ -8,6 +8,7 @@ import {
 } from '../constants/circuitBuffs'
 import { COMMON_STYLES } from '../styles/theme'
 import { MAX_SPECIAL_CIRCUIT_SQUADS } from '../utils/specialCircuit'
+import { FlameMark } from './FlameMark'
 
 interface CircuitBuffSelectModalProps {
   squadIdx: number
@@ -79,7 +80,7 @@ export function CircuitBuffSelectModal({
       >
         {/* Header with Icon & Title */}
         <div className="flex items-center gap-3">
-          <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center p-1.5 flex-shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+          <div className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center p-1.5 flex-shrink-0 transition-transform duration-200 group-hover:scale-105 ${
             isSelected ? 'bg-amber-400/20 border border-amber-400/50' : 'bg-[#09090d] border border-[#262630]'
           }`}>
             <img 
@@ -88,6 +89,7 @@ export function CircuitBuffSelectModal({
               className="w-full h-full object-contain filter drop-shadow"
               crossOrigin="anonymous"
             />
+            {buff.special && <FlameMark className="absolute -top-1 -right-1 w-4 h-4" />}
           </div>
 
           <div className="flex-1 min-w-0">

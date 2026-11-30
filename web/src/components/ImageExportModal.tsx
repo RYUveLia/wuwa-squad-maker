@@ -289,12 +289,13 @@ export function ImageExportModal({
                             <div className={MODAL_STYLES.slotItem}>
                               {buff ? (
                                 <>
-                                  <div className={MODAL_STYLES.circuitBox}>
+                                  <div className={`${MODAL_STYLES.circuitBox} relative`}>
                                     <img
                                       src={buff.iconUrl}
                                       alt={buff.name}
                                       className="w-full h-full object-contain filter drop-shadow"
                                     />
+                                    {buff.special && <FlameMark className="absolute top-0 right-0 w-3 h-3" />}
                                   </div>
                                   <span className={buff.special ? MODAL_STYLES.specialCircuitNameText : MODAL_STYLES.circuitNameText}>
                                     {resolvedBuff && resolvedBuff.version !== version ? `v${resolvedBuff.version} ` : ''}{buff.special ? buff.name : buff.name.replace(' 강화', '')}
