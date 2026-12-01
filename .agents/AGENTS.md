@@ -86,7 +86,7 @@
 - **버전별 버프 배열**: `CIRCUIT_BUFFS_X_Y`(예: `CIRCUIT_BUFFS_3_8`)로 분리하고 `CIRCUIT_BUFFS_BY_VERSION`에 등록 (버전 ↔ nanoka Tower 번호는 `circuitBuffs.ts` 주석 참고)
 - **버프 내용 수정**: 이미지(`iconUrl`), 한/영 이름(`name`, `nameEn`), 한/영 설명(`description`, `descriptionEn`)을 해당 버전 배열에서 수정
 - **회로 모달**: 현재 보드 버전의 회로만 노출
-- **특수 회로 (4.0부터)**: `SPECIAL_CIRCUIT_BUFFS_BY_VERSION`에 일반 회로 4종과 따로 등록 (`SPECIAL_CIRCUIT_SINCE` 이후 버전은 1개씩 필수, 테스트로 확인. `version:add`는 넣지 않으므로 새 버전 추가 시 손으로). 회로 칸을 차지(일반 회로와 중첩 불가), 보드 전체 최대 2파티, 파티마다 한정 5성 3명 피로도 소진(보드 전체 최대 6명) → 출전 불가. 4.0 값은 임시 데이터. 규칙: `web/src/utils/specialCircuit.ts`, 상세: `docs/version-and-leak-guide.md` 2.4
+- **특수 회로 (4.0부터)**: `SPECIAL_CIRCUIT_BUFFS_BY_VERSION`에 일반 회로 4종과 따로 등록 (`SPECIAL_CIRCUIT_SINCE` 이후 버전은 1개씩 필수, 테스트로 확인. `version:add`는 넣지 않으므로 새 버전 추가 시 손으로). 회로 칸을 차지(일반 회로와 중첩 불가), 보드 전체 최대 2파티, 파티마다 피로도가 가득 찬(미편성) 한정 5성 3명 피로도 소진(보드 전체 최대 6명) → 출전 불가, 회색 초상화 + 불꽃 표식. 4.0 값은 체험 서버 기준(연산력 지원: 적이 받는 최종 피해 45% 증가, id `special-enhance` 유지). 규칙: `web/src/utils/specialCircuit.ts`, 상세: `docs/version-and-leak-guide.md` 2.4
 - **저장 키**: 같은 아이콘 ID를 버전마다 재사용하므로 선택값은 `${version}:${id}`(예: `3.8:T_Iconpropertyredcrit_UI`)로 저장. `resolveCircuitBuff(key)`가 조회하며, 버전 없는 레거시 ID는 `LIVE_VERSION` → 이전 버전 → 유출 버전 순으로 해석. 보드 버전과 다른 버전의 회로면 파티 칸에 버전 배지 표시
 - **아이콘**: `https://static.nanoka.cc/assets/ww/UIResources/Common/Image/IconAttribute/<아이콘명>.webp`에서 받아 `web/public/circuits/`에 저장
 

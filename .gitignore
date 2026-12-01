@@ -32,3 +32,6 @@ implementation_plan.md
 # Python (tools/portrait)
 .venv
 __pycache__
+
+# Temporary local files
+tmp

@@ -1,6 +1,7 @@
 import { useDraggable } from '@dnd-kit/core'
 import type { Character } from '../types'
 import { ELEMENT_KR_MAP } from '../constants'
+import { FlameMark } from './FlameMark'
 
 interface DraggableCharacterCardProps {
   char: Character
@@ -63,15 +64,17 @@ export function DraggableCharacterCard({
         <img
           src={char.img}
           alt={char.name}
-          className={IMAGE_CLASS}
+          className={`${IMAGE_CLASS} ${consumedSquadIdx !== null ? 'grayscale' : ''}`}
           draggable="false"
         />
         
+        {/* 피로도 소진: 게임 화면처럼 회색 초상화 + 왼쪽 아래 불꽃 표식 */}
         {consumedSquadIdx !== null && (
-          <div className={DEPLOYED_OVERLAY_CLASS(true)}>
+          <div className={CONSUMED_OVERLAY_CLASS}>
             <span className={CONSUMED_BADGE_CLASS}>
               P{consumedSquadIdx + 1} 피로도 0
             </span>
+            <FlameMark className={FLAME_CLASS} />
           </div>
         )}
 
@@ -115,6 +118,8 @@ const IMAGE_CLASS = 'w-full h-full object-cover transition-transform duration-30
 const DEPLOYED_OVERLAY_CLASS = (isMaxedOut: boolean) => `absolute inset-0 flex items-center justify-center pointer-events-none transition-all ${
   isMaxedOut ? 'bg-black/75' : 'bg-transparent'
 }`
+const CONSUMED_OVERLAY_CLASS = 'absolute inset-0 flex items-center justify-center pointer-events-none bg-black/55'
+const FLAME_CLASS = 'absolute left-0.5 bottom-0.5 w-[28%] h-[28%]'
 const DEPLOYED_BADGE_CLASS = 'text-[9.5px] sm:text-xs md:text-sm font-extrabold text-amber-400 tracking-wider bg-[#09090d] border border-amber-500/40 px-1.5 sm:px-2.5 py-0.5 rounded shadow select-none'
 const CONSUMED_BADGE_CLASS = 'text-[9.5px] sm:text-xs md:text-sm font-extrabold text-rose-300 tracking-wider bg-[#09090d] border border-rose-500/50 px-1.5 sm:px-2.5 py-0.5 rounded shadow select-none whitespace-nowrap'
 const NAME_CLASS = 'mt-1 text-[10.5px] sm:text-xs md:text-[13px] font-bold text-zinc-300 group-hover:text-zinc-100 transition-colors truncate w-full text-center whitespace-nowrap overflow-hidden leading-tight'

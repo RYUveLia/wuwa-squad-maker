@@ -8,6 +8,7 @@ import {
 } from '../constants/circuitBuffs'
 import { COMMON_STYLES } from '../styles/theme'
 import { MAX_SPECIAL_CIRCUIT_SQUADS } from '../utils/specialCircuit'
+import { FlameMark } from './FlameMark'
 
 interface CircuitBuffSelectModalProps {
   squadIdx: number
@@ -79,7 +80,7 @@ export function CircuitBuffSelectModal({
       >
         {/* Header with Icon & Title */}
         <div className="flex items-center gap-3">
-          <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center p-1.5 flex-shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+          <div className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center p-1.5 flex-shrink-0 transition-transform duration-200 group-hover:scale-105 ${
             isSelected ? 'bg-amber-400/20 border border-amber-400/50' : 'bg-[#09090d] border border-[#262630]'
           }`}>
             <img 
@@ -88,6 +89,7 @@ export function CircuitBuffSelectModal({
               className="w-full h-full object-contain filter drop-shadow"
               crossOrigin="anonymous"
             />
+            {buff.special && <FlameMark className="absolute -top-1 -right-1 w-4 h-4" />}
           </div>
 
           <div className="flex-1 min-w-0">
@@ -158,7 +160,7 @@ export function CircuitBuffSelectModal({
               <h3 className="text-xs sm:text-sm font-black text-rose-300">특수 회로</h3>
               <p className="text-[10.5px] sm:text-[11px] text-zinc-400 mt-0.5 break-keep">
                 회로 칸을 차지하므로 일반 회로와 함께 쓸 수 없습니다. 보드 전체에서 최대 {MAX_SPECIAL_CIRCUIT_SQUADS}개 파티까지 사용할 수 있고,
-                사용하는 파티마다 한정 5성 공명자 3명의 피로도를 모두 소진(0)시킵니다 → 출전 불가.
+                사용하는 파티마다 파티에 편성하지 않은 한정 5성 공명자 3명을 골라야 하며, 고른 공명자는 어느 파티에도 출전할 수 없습니다.
                 {!specialAvailable && <span className="text-rose-400 font-bold"> 이미 다른 {MAX_SPECIAL_CIRCUIT_SQUADS}개 파티에서 사용 중입니다.</span>}
               </p>
             </div>

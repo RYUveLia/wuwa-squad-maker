@@ -4,6 +4,7 @@ import { DroppableSquadSlot } from './DroppableSquadSlot'
 import type { Character } from '../types'
 import { resolveCircuitBuff } from '../constants/circuitBuffs'
 import { DroppableConsumedSlot } from './DroppableConsumedSlot'
+import { FlameMark } from './FlameMark'
 
 interface SortableSquadRowProps {
   id: string
@@ -109,6 +110,7 @@ export function SortableSquadRow({
                   alt={selectedBuff.name}
                   className="w-full h-full object-contain filter drop-shadow group-hover:scale-105 transition-transform duration-200"
                 />
+                {isSpecial && !isOtherVersionBuff && <FlameMark className="absolute top-0.5 right-0.5 w-[26%] h-[26%]" />}
                 {isSpecial && (
                 <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 px-1 rounded bg-rose-950/90 border border-rose-700/60 text-[7.5px] sm:text-[9px] lg:text-[10px] font-extrabold text-rose-300 leading-tight select-none whitespace-nowrap">
                   특수

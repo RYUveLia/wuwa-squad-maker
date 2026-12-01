@@ -1,6 +1,7 @@
 import { useDroppable } from '@dnd-kit/core'
 import type { Character } from '../types'
 import { consumedSlotId } from '../utils/specialCircuit'
+import { FlameMark } from './FlameMark'
 
 interface DroppableConsumedSlotProps {
   squadIdx: number
@@ -26,10 +27,9 @@ export function DroppableConsumedSlot({ squadIdx, slotIdx, char, onEmptyClick, o
     >
       {char ? (
         <>
-          <img src={char.img} alt={char.name} className="w-full h-full object-cover grayscale-[60%] opacity-80" draggable="false" />
-          <span className="absolute inset-x-0 bottom-0 bg-black/70 text-[7px] sm:text-[8px] lg:text-[9px] font-extrabold text-rose-300 leading-tight py-px truncate px-0.5">
-            {char.name}
-          </span>
+          {/* 게임 화면처럼 회색 초상화 + 왼쪽 아래 불꽃 표식 */}
+          <img src={char.img} alt={char.name} className="w-full h-full object-cover grayscale opacity-75" draggable="false" />
+          <FlameMark className="absolute left-0 bottom-0 w-[42%] h-[42%] min-w-2.5 min-h-2.5" />
         </>
       ) : (
         <span className={`text-[10px] sm:text-xs font-black ${isOver ? 'text-rose-300' : 'text-zinc-600 group-hover:text-rose-300'}`}>＋</span>
