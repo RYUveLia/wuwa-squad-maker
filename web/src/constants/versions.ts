@@ -9,7 +9,7 @@ export const GAME_VERSIONS: string[] = ['3.5', '3.6', '3.7', '3.8', '4.0']
  * - GAME_VERSIONS에서 이 버전보다 뒤에 있는 버전은 자동으로 유출(미출시) 버전이 된다
  * - 버전 정보가 없는 기존 저장 파티/레거시 회로 ID는 이 버전으로 간주한다
  */
-export const LIVE_VERSION = '3.8'
+export const LIVE_VERSION = '4.0'
 
 /** 라이브 버전보다 뒤에 있는 지원 버전 = 유출(미출시) 버전 */
 export function getLeakVersions(versions: string[], live: string): string[] {

@@ -169,8 +169,8 @@ export const CIRCUIT_BUFFS_4_0: CircuitBuff[] = [
     id: 'T_Iconpropertyredcrit_UI',
     name: '조화도 파괴 강화',
     nameEn: 'Enhancement: Tune Break',
-    description: '캐릭터가 조화도 · 이탈 상태 추가 시, 파티 내 모든 캐릭터의 피해가 최종적으로 25% 증가되고, 30초간 지속된다.\n캐릭터가 조화 유지 · 이탈 상태 추가 시, 파티 내 모든 캐릭터의 피해가 최종적으로 20% 증가되고, 자신의 피해가 최종적으로 30% 증가되며, 30초간 지속된다.\n캐릭터가 조화 파동 · 이탈 혹은 해킹 · 이탈 추가 시, 피해가 최종적으로 30% 증가되고, 30초간 지속된다',
-    descriptionEn: 'When a Resonator inflicts Tunability - Shifting, the total DMG of all Resonators in the team is increased by 25% for 30s.\nWhen a Resonator inflicts Tune Concord - Shifting, the total DMG of all Resonators in the team is increased by 20% for 30s, and the total DMG of that Resonator is increased by 30% for 30s.\nWhen a Resonator inflicts Tune Rupture - Shifting and Hack - Shifting, their total DMG is increased by 30% for 30s.',
+    description: '캐릭터가 조화도 · 이탈 상태 추가 시, 파티 내 모든 캐릭터의 피해가 최종적으로 25% 증가되고, 30초간 지속된다.\n캐릭터가 조화 유지 · 이탈 상태 추가 시, 파티 내 모든 캐릭터의 피해가 최종적으로 20% 증가되고, 자신의 피해가 최종적으로 30% 증가되며, 30초간 지속된다.\n캐릭터가 조화 파동 · 이탈 추가 시, 피해가 최종적으로 30% 증가되고, 30초간 지속된다',
+    descriptionEn: 'When a Resonator inflicts Tunability - Shifting, the total DMG of all Resonators in the team is increased by 25% for 30s.\nWhen a Resonator inflicts Tune Concord - Shifting, for 30s, the total DMG of all Resonators in the team is increased by 20%, and that Resonator\'s total DMG is increased by 30%.\nWhen a Resonator inflicts Tune Rupture - Shifting, their total DMG is increased by 30% for 30s.',
     iconUrl: '/circuits/T_Iconpropertyredcrit_UI.webp'
   },
   {
