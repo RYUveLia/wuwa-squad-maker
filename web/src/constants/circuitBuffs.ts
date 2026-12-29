@@ -204,15 +204,15 @@ export const CIRCUIT_BUFFS_BY_VERSION: Record<string, CircuitBuff[]> = {
 export const SPECIAL_CIRCUIT_SINCE = '4.0'
 
 // 버전별 특수 회로 (일반 회로 4종과 별도. check:buff의 nanoka 대조 대상이 아님)
-// 4.0: 체험 서버 기준 값 (연산력 지원 算力支援, 아이콘은 공용 강화 + 불꽃 표식). 정식 서버 데이터·아이콘이 나오면 교체 (id를 바꾸면 저장된 선택값은 해제되므로 id는 유지)
+// 4.0: 정식 서버 게임 화면 기준 (연산 지원, 아이콘은 공용 강화 + 불꽃 표식). 영문명·영문 설명은 비공식 번역 (id를 바꾸면 저장된 선택값은 해제되므로 id는 유지)
 export const SPECIAL_CIRCUIT_BUFFS_BY_VERSION: Record<string, CircuitBuff[]> = {
   '4.0': [
     {
       id: 'special-enhance',
-      name: '연산력 지원',
+      name: '연산 지원',
       nameEn: 'Computing Support',
-      description: '적군이 받는 피해가 최종적으로 45% 증가된다.\n지원할 한정 5성 공명자 3명을 골라야 하며, 고른 공명자의 피로도는 모두 소진된다. (체험 서버 기준)',
-      descriptionEn: 'Enemies take 45% more total DMG.\nRequires 3 limited 5-star Resonators to provide support; their fatigue is fully depleted. (Beta server data)',
+      description: '적군이 받는 피해가 최종적으로 45% 증가된다.\n보유 중인 지정 5성 공명자 중 피로도를 한 번도 소모하지 않은 3명을 선택해야 하며, 선택한 공명자의 피로도는 모두 소모된다',
+      descriptionEn: 'Enemies take 45% more total DMG.\nRequires 3 designated 5-star Resonators whose fatigue has not been consumed; their fatigue is fully depleted.',
       iconUrl: '/circuits/T_Iconpropertyredattack_UI.webp',
       special: true
     }
