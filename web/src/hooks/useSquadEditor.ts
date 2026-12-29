@@ -65,7 +65,7 @@ export function useSquadEditor({ boards, showToast, confirm }: Deps) {
 
   const selectCharacter = (char: Character, squadIdx: number, slotIdx: number) => {
     if (consumedIds.has(char.id)) {
-      showToast(`${char.name}은(는) 특수 회로로 피로도가 소진되어 출전할 수 없습니다.`)
+      showToast(`${char.name}은(는) 특수 회로로 피로도가 모두 소모되어 출전할 수 없습니다.`)
       return
     }
     updateCurrentBoard(prev => placeCharacter(prev, char, { squadIdx, slotIdx }, limitOf(char.id)))
@@ -133,15 +133,15 @@ export function useSquadEditor({ boards, showToast, confirm }: Deps) {
   const selectCircuitBuff = (squadIdx: number, buffId: string | null) => {
     const isSpecial = isSpecialCircuitKey(buffId)
     if (isSpecial && !canUseSpecialCircuit(squadsList, squadIdx)) {
-      showToast(`특수 회로는 최대 ${MAX_SPECIAL_CIRCUIT_SQUADS}개 파티까지만 사용할 수 있습니다.`)
+      showToast(`특수 회로는 각 도전 단계마다 최대 ${MAX_SPECIAL_CIRCUIT_SQUADS}회 사용할 수 있습니다.`)
       return
     }
     const hadConsumed = getConsumedSlots(squadsList[squadIdx]).some(Boolean)
     updateCurrentBoard(prev => setSquadCircuit(prev, squadIdx, buffId))
     if (isSpecial) {
-      showToast('특수 회로가 적용되었습니다. 피로도를 소진시킬 한정 5성 공명자 3명을 지정해 주세요.')
+      showToast('특수 회로가 적용되었습니다. 지원 공명자로 지정 5성 3명을 선택해 주세요.')
     } else if (hadConsumed) {
-      showToast(buffId ? '회로 버프가 적용되고 피로도 소진 공명자가 해제되었습니다.' : '회로 버프와 피로도 소진 공명자가 해제되었습니다.')
+      showToast(buffId ? '회로 버프가 적용되고 지원 공명자 선택이 해제되었습니다.' : '회로 버프와 지원 공명자 선택이 해제되었습니다.')
     } else {
       showToast(buffId ? '회로 버프가 적용되었습니다.' : '회로 버프 선택이 해제되었습니다.')
     }
@@ -156,7 +156,7 @@ export function useSquadEditor({ boards, showToast, confirm }: Deps) {
     }
     const target = slotIdx ?? findEmptyConsumedSlot(squadsList[squadIdx])
     if (target === -1) {
-      showToast('피로도 소진 3칸이 모두 찼습니다. 먼저 한 명을 해제해 주세요.')
+      showToast('지원 공명자 3명을 이미 모두 선택했습니다. 먼저 한 명을 해제해 주세요.')
       return false
     }
     updateCurrentBoard(prev => setConsumedCharacter(prev, squadIdx, target, char))
@@ -167,10 +167,10 @@ export function useSquadEditor({ boards, showToast, confirm }: Deps) {
     const char = getConsumedSlots(squadsList[squadIdx])[slotIdx]
     if (!char) return
     confirm.requestConfirm(
-      `"${char.name}" 공명자의 피로도 소진을 해제하시겠습니까?`,
+      `"${char.name}" 지원 공명자 선택을 해제하시겠습니까?`,
       () => {
         updateCurrentBoard(prev => setConsumedCharacter(prev, squadIdx, slotIdx, null))
-        showToast(`${char.name} 피로도 소진을 해제했습니다.`)
+        showToast(`${char.name} 지원 공명자 선택을 해제했습니다.`)
       },
       '해제하면 다시 파티에 편성할 수 있습니다.',
       '해제하기'

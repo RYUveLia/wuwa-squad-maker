@@ -116,9 +116,9 @@ export function AppModals({ state }: { state: SquadState }) {
           version={currentVersion}
           hideMaxedOut={pool.hideMaxedOut}
           setHideMaxedOut={pool.setHideMaxedOut}
-          headerLabel={`${consumeSquadIdx + 1}번 파티 · 피로도 소진`}
+          headerLabel={`${consumeSquadIdx + 1}번 파티 · 지원 공명자`}
           doneLabel="선택 완료"
-          emptyMessage="피로도를 소진시킬 수 있는 한정 5성 공명자가 없습니다. (파티에 편성되지 않은 한정 5성만 고를 수 있습니다)"
+          emptyMessage="선택할 수 있는 지원 공명자가 없습니다. (피로도를 한 번도 소모하지 않은 지정 5성만 선택할 수 있습니다)"
         />
       )}
 

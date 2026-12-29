@@ -23,7 +23,7 @@ export function DroppableConsumedSlot({ squadIdx, slotIdx, char, onEmptyClick, o
       type="button"
       onClick={() => (char ? onRemove(squadIdx, slotIdx) : onEmptyClick(squadIdx))}
       className={SLOT_CLASS(isOver, !!char)}
-      title={char ? `${char.name} (피로도 소진) — 클릭하여 해제` : '피로도를 소진시킬 한정 5성 공명자 선택'}
+      title={char ? `${char.name} (지원 공명자) — 클릭하여 해제` : '지원 공명자 선택 (지정 5성)'}
     >
       {char ? (
         <>
