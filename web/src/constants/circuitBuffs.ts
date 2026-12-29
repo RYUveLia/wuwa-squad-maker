@@ -211,8 +211,8 @@ export const SPECIAL_CIRCUIT_BUFFS_BY_VERSION: Record<string, CircuitBuff[]> = {
       id: 'special-enhance',
       name: '연산 지원',
       nameEn: 'Computing Support',
-      description: '적군이 받는 피해가 최종적으로 45% 증가된다.\n보유 중인 지정 5성 공명자 중 피로도를 한 번도 소모하지 않은 3명을 선택해야 하며, 선택한 공명자의 피로도는 모두 소모된다',
-      descriptionEn: 'Enemies take 45% more total DMG.\nRequires 3 designated 5-star Resonators whose fatigue has not been consumed; their fatigue is fully depleted.',
+      description: '적군이 받는 피해가 최종적으로 45% 증가된다',
+      descriptionEn: 'Enemies take 45% more total DMG.',
       iconUrl: '/circuits/T_Iconpropertyredattack_UI.webp',
       special: true
     }

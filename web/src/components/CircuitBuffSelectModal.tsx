@@ -159,9 +159,9 @@ export function CircuitBuffSelectModal({
             <div className="sm:col-span-2 mt-1 pt-3 border-t border-[#262630]">
               <h3 className="text-xs sm:text-sm font-black text-rose-300">특수 회로</h3>
               <p className="text-[10.5px] sm:text-[11px] text-zinc-400 mt-0.5 break-keep">
-                회로 칸을 차지하므로 일반 회로와 함께 쓸 수 없습니다. 보드 전체에서 최대 {MAX_SPECIAL_CIRCUIT_SQUADS}개 파티까지 사용할 수 있고,
-                사용하는 파티마다 파티에 편성하지 않은 한정 5성 공명자 3명을 골라야 하며, 고른 공명자는 어느 파티에도 출전할 수 없습니다.
-                {!specialAvailable && <span className="text-rose-400 font-bold"> 이미 다른 {MAX_SPECIAL_CIRCUIT_SQUADS}개 파티에서 사용 중입니다.</span>}
+                「연산 지원」을 사용하려면 보유 중인 지정 5성 공명자 중 피로도를 한 번도 소모하지 않은 3명을 선택해야 합니다.
+                선택한 공명자 3명의 피로도를 모두 소모하면 현재 출전 중인 파티에 특수 버프가 제공됩니다. 각 도전 단계마다 최대 {MAX_SPECIAL_CIRCUIT_SQUADS}회 사용할 수 있습니다.
+                {!specialAvailable && <span className="text-rose-400 font-bold"> 남은 사용 횟수: 0 (다른 {MAX_SPECIAL_CIRCUIT_SQUADS}개 파티에서 사용 중)</span>}
               </p>
             </div>
           )}

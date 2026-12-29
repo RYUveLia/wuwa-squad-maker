@@ -52,10 +52,10 @@ export function canUseSpecialCircuit(rows: SquadRow[], squadIdx: number): boolea
 export type ConsumeError = 'not-special' | 'not-limited' | 'deployed' | 'consumed-elsewhere'
 
 export const CONSUME_ERROR_MESSAGE: Record<ConsumeError, string> = {
-  'not-special': '특수 회로를 고른 파티만 피로도를 소진시킬 공명자를 지정할 수 있습니다.',
-  'not-limited': '피로도 소진 공명자는 한정 5성만 지정할 수 있습니다.',
-  'deployed': '피로도가 가득 차지 않은 공명자는 선택할 수 없습니다. 파티에 편성된 공명자(2회 출전 공명자는 1회 편성 포함)는 먼저 편성을 해제해 주세요.',
-  'consumed-elsewhere': '이미 다른 파티에서 피로도를 소진시킨 공명자입니다.'
+  'not-special': '특수 회로를 선택한 파티만 지원 공명자를 선택할 수 있습니다.',
+  'not-limited': '지원 공명자는 지정 5성만 선택할 수 있습니다.',
+  'deployed': '피로도를 한 번도 소모하지 않은 공명자만 선택할 수 있습니다. 파티에 편성된 공명자(2회 출전 공명자는 1회 편성 포함)는 먼저 편성을 해제해 주세요.',
+  'consumed-elsewhere': '이미 다른 파티의 지원 공명자로 선택되어 피로도가 모두 소모된 공명자입니다.'
 }
 
 /** 공명자를 해당 파티의 피로도 소진 공명자로 지정할 수 없는 이유 (가능하면 null) */

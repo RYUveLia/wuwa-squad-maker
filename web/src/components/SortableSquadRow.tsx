@@ -141,7 +141,7 @@ export function SortableSquadRow({
       {isSpecial && (
         <div className={SQUAD_LIST_STYLES.consumedStrip}>
           <span className={SQUAD_LIST_STYLES.consumedLabel}>
-            피로도 소진 <span className="text-zinc-500 font-bold">({consumedCount}/3 · 한정 5성)</span>
+            지원 공명자 <span className="text-zinc-500 font-bold">({consumedCount}/3 · 지정 5성)</span>
           </span>
           <div className="flex gap-1 sm:gap-1.5">
             {consumedSlots.map((char, slotIdx) => (
