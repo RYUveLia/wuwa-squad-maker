@@ -192,6 +192,7 @@ export const CIRCUIT_BUFFS_4_0: CircuitBuff[] = [
 ]
 
 // 버전별 회로 버프 맵 (게임 버전 ↔ 특이점 확장 Tower: 3.5=12, 3.6=14, 3.7=16, 3.8=18, 4.0=20)
+// 회로가 아직 공개되지 않은 유출 버전은 등록하지 않는다 → 회로 모달에 '미공개' 안내 (nanoka에 올라오면 version:add가 등록). 라이브 버전은 필수
 export const CIRCUIT_BUFFS_BY_VERSION: Record<string, CircuitBuff[]> = {
   '3.5': CIRCUIT_BUFFS_3_5,
   '3.6': CIRCUIT_BUFFS_3_6,
@@ -207,6 +208,18 @@ export const SPECIAL_CIRCUIT_SINCE = '4.0'
 // 4.0: 정식 서버 게임 화면 기준 (연산 지원, 아이콘은 공용 강화 + 불꽃 표식). 영문명·영문 설명은 비공식 번역 (id를 바꾸면 저장된 선택값은 해제되므로 id는 유지)
 export const SPECIAL_CIRCUIT_BUFFS_BY_VERSION: Record<string, CircuitBuff[]> = {
   '4.0': [
+    {
+      id: 'special-enhance',
+      name: '연산 지원',
+      nameEn: 'Computing Support',
+      description: '적군이 받는 피해가 최종적으로 45% 증가된다',
+      descriptionEn: 'Enemies take 45% more total DMG.',
+      iconUrl: '/circuits/T_Iconpropertyredattack_UI.webp',
+      special: true
+    }
+  ],
+  // 4.1: 미공개. 4.0 값을 임시로 복사 (공개되면 교체)
+  '4.1': [
     {
       id: 'special-enhance',
       name: '연산 지원',

@@ -41,9 +41,10 @@ describe('버전 데이터 점검', () => {
     expect(nums).toEqual([...nums].sort((a, b) => a - b))
   })
 
-  it('모든 지원 버전에 시즌 버프 항목과 회로 4개가 등록되어 있다', () => {
+  it('모든 지원 버전에 시즌 버프 항목과 회로 4개가 등록되어 있다 (유출 버전은 회로 미공개 가능)', () => {
     for (const v of GAME_VERSIONS) {
       expect(SEASON_BUFF_CHARACTER_BY_VERSION, `시즌 버프 누락: ${v}`).toHaveProperty([v])
+      if (LEAK_VERSIONS.includes(v) && !CIRCUIT_BUFFS_BY_VERSION[v]) continue
       expect(CIRCUIT_BUFFS_BY_VERSION[v], `회로 누락: ${v}`).toHaveLength(4)
     }
   })
