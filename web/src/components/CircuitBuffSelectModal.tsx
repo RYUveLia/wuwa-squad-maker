@@ -154,6 +154,11 @@ export function CircuitBuffSelectModal({
         {/* Buff Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5 my-4 max-h-[60vh] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-zinc-800 scrollbar-track-transparent">
           {buffsOfVersion.map(buff => renderBuffCard(buff, false))}
+          {buffsOfVersion.length === 0 && (
+            <p className="sm:col-span-2 py-6 text-center text-xs sm:text-sm text-zinc-500 break-keep">
+              {version} 회로 버프는 아직 공개되지 않았습니다.
+            </p>
+          )}
 
           {specialBuffsOfVersion.length > 0 && (
             <div className="sm:col-span-2 mt-1 pt-3 border-t border-[#262630]">

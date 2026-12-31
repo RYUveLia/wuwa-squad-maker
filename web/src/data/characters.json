@@ -598,5 +598,25 @@
     "weapon": "Pistols",
     "releaseVersion": 4.02,
     "img": "/characters/lucielle.png"
+  },
+  {
+    "id": "amethyst",
+    "name": "에머시스트",
+    "enName": "Amethyst",
+    "rarity": 5,
+    "element": "Glacio",
+    "weapon": "Broadblade",
+    "releaseVersion": 4.11,
+    "img": "/characters/amethyst.png"
+  },
+  {
+    "id": "cairn",
+    "name": "케언",
+    "enName": "Cairn",
+    "rarity": 5,
+    "element": "Aero",
+    "weapon": "Gauntlets",
+    "releaseVersion": 4.12,
+    "img": "/characters/cairn.png"
   }
 ]
